@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-sinf Informatika — Onlayn Test va Flowgorithm Amaliyoti</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter shrifti -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome ikonkalar -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Asosiy toza va yorug' o'quv interfeysi stillari */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Variant va javob tanlash kartochkalari */
+        .option-card {
+            transition: all 0.16s ease;
+            cursor: pointer;
+        }
+        .option-card:hover {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+        .option-card.selected {
+            border-color: #2563eb;
+            background-color: #dbeafe;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Flowgorithm / draw.ordexa.uz uslubidagi blok-sxema shakllari */
+        .fc-canvas-bg {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+        .fc-shape-oval {
+            border-radius: 9999px;
+            padding: 10px 26px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 140px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .fc-shape-rect {
+            border-radius: 10px;
+            padding: 11px 20px;
+            min-width: 190px;
+            max-width: 280px;
+            background: #fef9c3;
+            border: 2px solid #ca8a04;
+            color: #713f12;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 3px 10px rgba(202, 138, 4, 0.12);
+            transition: all 0.15s ease;
+        }
+        .fc-shape-para {
+            transform: skewX(-16deg);
+            border-radius: 8px;
+            padding: 11px 24px;
+            min-width: 190px;
+            max-width: 280px;
+            background: #e0f2fe;
+            border: 2px solid #0284c7;
+            color: #0c4a6e;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.12);
+            transition: all 0.15s ease;
+        }
+        .fc-shape-para > .fc-unskew {
+            transform: skewX(16deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .fc-shape-diamond-wrap {
+            position: relative;
+            width: 170px;
+            height: 96px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 4px auto;
+        }
+        .fc-shape-diamond-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 3px 8px rgba(147, 51, 234, 0.15));
+        }
+        .fc-shape-diamond-label {
+            position: relative;
+            z-index: 2;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #581c87;
+            text-align: center;
+            max-width: 120px;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+        .fc-node-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2);
+        }
+        .fc-para-hover:hover {
+            transform: skewX(-16deg) translateY(-2px);
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+        }
+
+        /* Vertikal ulagich chiziq va + tugma */
+        .fc-connector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .fc-line {
+            width: 2px;
+            height: 16px;
+            background-color: #64748b;
+        }
+        .fc-plus-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 9999px;
+            background-color: #ffffff;
+            border: 2px solid #2563eb;
+            color: #2563eb;
+            font-weight: 800;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.18);
+        }
+        .fc-plus-btn:hover, .fc-plus-btn.active-target {
+            background-color: #2563eb;
+            color: #ffffff;
+            transform: scale(1.14);
+        }
+
+        /* Maxsus scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Chop etish (Print / PDF) rejimi */
+        @media print {
+            body {
+                background: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #result-screen {
+                display: block !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== QOIDABUZARLIK OGOHLANTIRISH BANNERI ==================== -->
+    <div id="violation-banner" class="hidden fixed top-0 inset-x-0 z-50 bg-red-600 text-white px-4 py-3 shadow-lg flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-sm sm:text-base font-bold">
+            <i class="fa-solid fa-triangle-exclamation text-yellow-300 text-lg"></i>
+            <span id="violation-text">Diqqat! To'liq ekrandan chiqish yoki boshqa oynaga o'tish qayd etildi!</span>
+        </div>
+        <button type="button" onclick="returnToFullScreen()"
+            class="bg-white text-red-700 hover:bg-red-50 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-xl shrink-0 transition">
+            To'liq ekranga qaytish
+        </button>
+    </div>
+
+    <!-- ==================== 1. KIRISH SAHIFASI (START SCREEN) ==================== -->
+    <div id="start-screen" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-3xl w-full bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+            <!-- Yuqori ko'k sarlavha -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 sm:p-8 text-white">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="bg-white/20 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide">
+                        <i class="fa-solid fa-graduation-cap mr-1.5"></i> 8-SINF INFORMATIKA
+                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openQuestionBankModal()"
+                            class="bg-white/15 hover:bg-white/25 border border-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Savollar bazasi</span>
+                            <span id="bank-count-badge" class="bg-white/25 px-1.5 py-0.5 rounded text-[11px]">108+16</span>
+                        </button>
+                        <button type="button" onclick="openSheetModal()"
+                            class="bg-white/15 hover:bg-white/25 border border-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-table"></i>
+                            <span>Google Sheet sozlamasi</span>
+                            <span id="sheet-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+                        </button>
+                    </div>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                    Onlayn Nazorat Testi va Flowgorithm Amaliyoti
+                </h1>
+                <p class="text-blue-100 text-sm sm:text-base mt-2">
+                    25 ta nazariy test (75 ball) + 5 ta amaliy blok-sxema tuzish topshirig'i (25 ball) • Jami: 100 ball • Vaqt: 90 daqiqa
+                </p>
+            </div>
+
+            <!-- Forma va ko'rsatmalar -->
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Qisqacha ma'lumot kartochkalari -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 text-center">
+                        <div class="text-blue-600 font-extrabold text-lg sm:text-xl">25 ta</div>
+                        <div class="text-xs text-slate-600 font-medium mt-0.5">Yopiq test (75 b.)</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-100 text-center">
+                        <div class="text-purple-600 font-extrabold text-lg sm:text-xl">5 ta</div>
+                        <div class="text-xs text-slate-600 font-medium mt-0.5">Blok-sxema (25 b.)</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+                        <div class="text-emerald-600 font-extrabold text-lg sm:text-xl">100 ball</div>
+                        <div class="text-xs text-slate-600 font-medium mt-0.5">Maksimal natija</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100 text-center">
+                        <div class="text-amber-600 font-extrabold text-lg sm:text-xl">90 min</div>
+                        <div class="text-xs text-slate-600 font-medium mt-0.5">Ajratilgan vaqt</div>
+                    </div>
+                </div>
+
+                <!-- O'quvchi ma'lumotlari -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="input-fullname" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            Ism va familiyangiz <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="input-fullname" placeholder="Masalan: Karimov Azizbek"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="input-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            Sinfingizni tanlang <span class="text-red-500">*</span>
+                        </label>
+                        <select id="input-class"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 text-sm bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition">
+                            <option value="">-- Sinfni tanlang --</option>
+                            <option value="8-A">8-A sinf</option>
+                            <option value="8-B">8-B sinf</option>
+                            <option value="8-V">8-V sinf</option>
+                            <option value="8-G">8-G sinf</option>
+                            <option value="8-D">8-D sinf</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Variant tanlash -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Variantni tanlang <span class="text-red-500">*</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="btn-variant-1" onclick="chooseVariant(1)"
+                            class="p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-dot"></i>
+                            <span>1-Variant</span>
+                        </button>
+                        <button type="button" id="btn-variant-2" onclick="chooseVariant(2)"
+                            class="p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:border-blue-300 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>2-Variant</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1.5">
+                        <i class="fa-solid fa-shuffle text-blue-600 mr-1"></i> Har bir urinishda 108 ta savol va 16 ta masaladan tasodifiy yangi to'plam shakllantiriladi.
+                    </p>
+                </div>
+
+                <!-- Xatolik xabari -->
+                <div id="login-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="login-error-msg">Iltimos, barcha maydonlarni to'ldiring!</span>
+                </div>
+
+                <!-- Qoidalar eslatmasi -->
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm space-y-1">
+                    <div class="font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-amber-600"></i> Muhim intizom qoidalari:
+                    </div>
+                    <p>
+                        Test boshlangach ekran <b>To'liq ekran (Fullscreen)</b> rejimiga o'tadi. Boshqa oynaga o'tish yoki to'liq ekrandan chiqish taqiqlanadi. <b>3 marta</b> qoidabuzarlik aniqlansa, test avtomatik yakunlanadi va natija Google Sheetga yuboriladi.
+                    </p>
+                </div>
+
+                <!-- Boshlash tugmasi -->
+                <button type="button" onclick="beginTest()"
+                    class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-md transition flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Testni boshlash (90 daqiqa)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. ASOSIY TEST VA AMALIYOT OYNASI ==================== -->
+    <div id="exam-screen" class="hidden flex-1 flex flex-col min-h-screen">
+        <!-- Yuqori boshqaruv paneli -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <!-- O'quvchi ma'lumoti -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-base">
+                        8
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-900 text-sm sm:text-base leading-tight" id="top-student-name">O'quvchi</div>
+                        <div class="text-xs text-slate-500 font-medium">
+                            <span id="top-student-class">8-A</span> • <span id="top-variant" class="text-blue-600 font-bold">1-Variant</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bo'limlarni almashtirish tugmalari -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
+                    <button type="button" id="tab-btn-quiz" onclick="switchSection('quiz')"
+                        class="px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>1-qism: Testlar</span>
+                        <span id="badge-quiz-done" class="bg-white/25 px-1.5 py-0.5 rounded text-[11px]">0/25</span>
+                    </button>
+                    <button type="button" id="tab-btn-practical" onclick="switchSection('practical')"
+                        class="px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:text-slate-900 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-diagram-project"></i>
+                        <span>2-qism: Blok-sxema</span>
+                        <span id="badge-prac-done" class="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[11px]">0/5</span>
+                    </button>
+                </div>
+
+                <!-- Taymer va Yakunlash -->
+                <div class="flex items-center gap-2.5">
+                    <div id="timer-box" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold text-sm sm:text-base mono-font flex items-center gap-2">
+                        <i class="fa-regular fa-clock text-amber-400"></i>
+                        <span id="timer-display">90:00</span>
+                    </div>
+                    <button type="button" onclick="openFinishConfirm()"
+                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Yakunlash</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 1-QISM: 25 TA YOPIQ TEST -->
+        <main id="section-quiz" class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Chap panel: Savol kartochkasi (8 ustun) -->
+            <div class="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-7 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <span id="quiz-topic-label" class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-100">
+                            Mavzu
+                        </span>
+                        <span id="quiz-number-label" class="text-xs sm:text-sm font-bold text-slate-500">
+                            1 / 25-savol (3 ball)
+                        </span>
+                    </div>
+
+                    <h2 id="quiz-question-text" class="text-base sm:text-xl font-bold text-slate-900 mt-5 leading-relaxed">
+                        Savol matni...
+                    </h2>
+
+                    <div id="quiz-options-list" class="mt-6 space-y-3">
+                        <!-- A, B, C, D variantlar shu yerda yaratiladi -->
+                    </div>
+                </div>
+
+                <!-- Oldingi / Keyingi tugmalar -->
+                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <button type="button" id="btn-prev-q" onclick="goPrevQuestion()"
+                        class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-left"></i> Oldingi
+                    </button>
+                    <button type="button" onclick="switchSection('practical')"
+                        class="px-4 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs sm:text-sm transition">
+                        Amaliy qismga o'tish →
+                    </button>
+                    <button type="button" id="btn-next-q" onclick="goNextQuestion()"
+                        class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                        Keyingi <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- O'ng panel: 1..25 savollar xaritasi (4 ustun) -->
+            <div class="lg:col-span-4 bg-white rounded-3xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-1">Savollar xaritasi (25 ta)</h3>
+                    <p class="text-xs text-slate-500 mb-4">Har bir to'g'ri javob uchun 3 ball beriladi.</p>
+                    <div id="quiz-grid-nav" class="grid grid-cols-5 gap-2">
+                        <!-- 1..25 tugmalar -->
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-blue-600 inline-block"></span> Joriy savol
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> Belgilangan savol
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belgilanmagan
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 2-QISM: 5 TA AMALIY FLOWGORITHM BLOK-SXEMA -->
+        <main id="section-practical" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 space-y-4">
+            <!-- 1..5 masalalar navigatsiyasi -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2" id="practical-tabs-row">
+                    <!-- 1..5 masala tugmalari -->
+                </div>
+                <button type="button" onclick="switchSection('quiz')"
+                    class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition">
+                    ← Yopiq testlarga qaytish
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Chap ustun: Masala sharti va Shakllar paneli (4 ustun) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <!-- Masala sharti -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span id="prac-type-badge" class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold">
+                                Chiziqli algoritm
+                            </span>
+                            <span id="prac-counter-label" class="text-xs font-bold text-slate-500">1 / 5-masala (5 ball)</span>
+                        </div>
+                        <h3 id="prac-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-2">
+                            Masala sarlavhasi
+                        </h3>
+                        <p id="prac-desc" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                            Masala sharti...
+                        </p>
+                    </div>
+
+                    <!-- Shakllar palitrasi -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-3">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-shapes text-blue-600"></i> Blok-sxema shakllari:
+                        </h4>
+                        <p class="text-xs text-slate-500">
+                            Avval kanvasdagi <b>+</b> tugmasini bosing (yoki shaklni tanlang), so'ng kerakli shaklni qo'shing:
+                        </p>
+
+                        <div class="grid grid-cols-1 gap-2.5">
+                            <button type="button" onclick="insertShapeAtActiveTarget('io')"
+                                class="p-3 rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-900 text-left transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold text-xs sm:text-sm">Parallelogram (Kiritish / Chiqarish)</div>
+                                    <div class="text-[11px] text-sky-700">Masalan: a, b yoki Chiqarish: S</div>
+                                </div>
+                                <span class="px-2.5 py-1 bg-sky-600 text-white rounded-lg text-xs font-bold">+ Qo'shish</span>
+                            </button>
+
+                            <button type="button" onclick="insertShapeAtActiveTarget('process')"
+                                class="p-3 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-left transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold text-xs sm:text-sm">To'g'ri to'rtburchak (Hisoblash)</div>
+                                    <div class="text-[11px] text-amber-700">Masalan: S = a * b</div>
+                                </div>
+                                <span class="px-2.5 py-1 bg-amber-600 text-white rounded-lg text-xs font-bold">+ Qo'shish</span>
+                            </button>
+
+                            <button type="button" onclick="insertShapeAtActiveTarget('decision')"
+                                class="p-3 rounded-2xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-900 text-left transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold text-xs sm:text-sm">Romb (Shart — Ha / Yo'q)</div>
+                                    <div class="text-[11px] text-purple-700">Masalan: a > b yoki n % 2 == 0</div>
+                                </div>
+                                <span class="px-2.5 py-1 bg-purple-600 text-white rounded-lg text-xs font-bold">+ Qo'shish</span>
+                            </button>
+
+                            <button type="button" onclick="insertShapeAtActiveTarget('oval')"
+                                class="p-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-left transition flex items-center justify-between">
+                                <div>
+                                    <div class="font-bold text-xs sm:text-sm">Oval (Qo'shimcha holat)</div>
+                                    <div class="text-[11px] text-emerald-700">Masalan: To'xtatish yoki Izoh</div>
+                                </div>
+                                <span class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold">+ Qo'shish</span>
+                            </button>
+                        </div>
+
+                        <div class="pt-2 flex items-center justify-between gap-2">
+                            <button type="button" onclick="clearCurrentFlowchart()"
+                                class="w-full py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-trash-can"></i> Sxemani tozalash
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- O'ng ustun: Interaktiv Blok-sxema Kanvasi (8 ustun) -->
+                <div class="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">Flowgorithm Blok-sxema Maydoni</h4>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="toggleSimulatorPanel()"
+                                    class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-play"></i> Simulyatorda sinash
+                                </button>
+                                <button type="button" onclick="previewEvaluateFlowchart()"
+                                    class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-check-circle"></i> Sxemani tekshirish
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Simulyator oynasi -->
+                        <div id="simulator-panel" class="hidden mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800">
+                                    <i class="fa-solid fa-flask text-emerald-600 mr-1"></i> Namuna qiymatlar bilan tekshirish:
+                                </span>
+                                <button type="button" onclick="toggleSimulatorPanel()" class="text-slate-400 hover:text-slate-700 text-xs">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            <div id="simulator-inputs-row" class="flex flex-wrap items-center gap-2"></div>
+                            <div id="simulator-output" class="text-xs mono-font bg-white p-2.5 rounded-xl border border-slate-200 text-slate-700"></div>
+                        </div>
+
+                        <!-- Tekshiruv natijasi -->
+                        <div id="flowchart-check-banner" class="hidden mt-3 p-3 rounded-2xl text-xs font-semibold border"></div>
+
+                        <!-- Kanvas maydoni -->
+                        <div id="flowchart-canvas" class="fc-canvas-bg mt-4 rounded-2xl border border-slate-200 p-5 min-h-[430px] overflow-x-auto flex flex-col items-center justify-start">
+                            <!-- Boshlash -> [Qo'shilgan bloklar] -> Tugash -->
+                        </div>
+                    </div>
+
+                    <!-- Oldingi / Keyingi masala -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <button type="button" id="btn-prev-prac" onclick="prevPracticalTask()"
+                            class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 font-bold text-xs transition">
+                            ← Oldingi masala
+                        </button>
+                        <span class="text-xs text-slate-500">Shakl ustiga bosib ichidagi matnni tahrirlashingiz mumkin</span>
+                        <button type="button" id="btn-next-prac" onclick="nextPracticalTask()"
+                            class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-40 text-white font-bold text-xs transition">
+                            Keyingi masala →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== 3. NATIJALAR SAHIFASI (RESULT SCREEN) ==================== -->
+    <div id="result-screen" class="hidden flex-1 p-4 sm:p-8 max-w-5xl w-full mx-auto space-y-6">
+        <!-- Umumiy natija kartochkasi -->
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 sm:p-8 text-white flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">YAKUNIY NATIJA VARAQASI</span>
+                    <h2 id="res-name" class="text-2xl sm:text-3xl font-extrabold mt-2">O'quvchi</h2>
+                    <p class="text-blue-100 text-sm mt-1">
+                        Sinf: <b id="res-class">8-A</b> • Variant: <b id="res-variant">1-Variant</b> • Sarflangan vaqt: <b id="res-time">00:00</b>
+                    </p>
+                </div>
+                <div class="bg-white text-slate-900 rounded-2xl px-6 py-4 text-center shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 uppercase">Umumiy ball</div>
+                    <div class="text-3xl sm:text-4xl font-extrabold text-blue-600 mt-0.5">
+                        <span id="res-total-score">0</span><span class="text-lg text-slate-400">/100</span>
+                    </div>
+                    <div id="res-grade-badge" class="mt-1 inline-block px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">
+                        5 (A'lo)
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Google Sheet holati -->
+                <div id="sheet-submit-status" class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2">
+                    <span id="sheet-submit-msg"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Natija Google Sheet jadvaliga yuborilmoqda...</span>
+                    <button type="button" onclick="submitResultToGoogleSheet()"
+                        class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">
+                        Qayta yuborish
+                    </button>
+                </div>
+
+                <!-- Ballar taqsimoti -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs font-bold text-slate-500">1-qism: Yopiq testlar</div>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-1">
+                            <span id="res-quiz-score">0</span> <span class="text-sm font-normal text-slate-500">/ 75 ball</span>
+                        </div>
+                        <div class="text-xs text-slate-600 mt-1" id="res-quiz-count">0 ta to'g'ri javob</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs font-bold text-slate-500">2-qism: Amaliy blok-sxema</div>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-1">
+                            <span id="res-prac-score">0</span> <span class="text-sm font-normal text-slate-500">/ 25 ball</span>
+                        </div>
+                        <div class="text-xs text-slate-600 mt-1" id="res-prac-count">0 ta to'liq bajarilgan</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs font-bold text-slate-500">Intizom ko'rsatkichi</div>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-1" id="res-violations">0 ta</div>
+                        <div class="text-xs text-slate-600 mt-1">Qoidabuzarliklar soni</div>
+                    </div>
+                </div>
+
+                <!-- Amallar -->
+                <div class="flex flex-wrap items-center justify-end gap-3 no-print">
+                    <button type="button" onclick="window.print()"
+                        class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i> Chop etish / PDF
+                    </button>
+                    <button type="button" onclick="location.reload()"
+                        class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Yangi test boshlash
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batafsil tahlil -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-5">
+            <h3 class="text-lg font-extrabold text-slate-900 border-b border-slate-100 pb-3">
+                Batafsil javoblar va blok-sxemalar tahlili
+            </h3>
+            <div id="res-review-list" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SHAKL MATNINI TAHRIRLASH ==================== -->
+    <div id="edit-node-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="edit-modal-title" class="font-extrabold text-slate-900 text-base">Blok ichiga yozish</h3>
+                <button type="button" onclick="closeEditNodeModal()" class="text-slate-400 hover:text-slate-700">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p id="edit-modal-hint" class="text-xs text-slate-500">O'zgaruvchi, formula yoki shartni kiriting:</p>
+            <input type="text" id="edit-node-input" placeholder="Masalan: S = a * b"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 mono-font text-sm focus:border-blue-600 outline-none">
+            <div class="flex items-center justify-between gap-2 pt-2">
+                <button type="button" onclick="deleteEditingNode()"
+                    class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs transition">
+                    <i class="fa-solid fa-trash mr-1"></i> Blokni o'chirish
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeEditNodeModal()"
+                        class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs">
+                        Bekor qilish
+                    </button>
+                    <button type="button" onclick="saveEditingNode()"
+                        class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">
+                        Saqlash
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TESTNI YAKUNLASH TASDIG'I ==================== -->
+    <div id="confirm-finish-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200 p-6 space-y-4 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-check-double"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Testni yakunlaysizmi?</h3>
+            <p id="confirm-finish-summary" class="text-sm text-slate-600">
+                Yakunlash tugmasini bossangiz, barcha javoblaringiz hisoblanadi va Google Sheet jadvaliga yuboriladi.
+            </p>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button type="button" onclick="closeFinishConfirm()"
+                    class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm">
+                    Ortga qaytish
+                </button>
+                <button type="button" onclick="completeExam(false)"
+                    class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+                    Ha, yakunlash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: GOOGLE SHEET SOZLAMALARI ==================== -->
+    <div id="sheet-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-table text-emerald-400"></i> Google Sheets Integratsiyasi
+                </h3>
+                <button type="button" onclick="closeSheetModal()" class="text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 text-sm">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Google Apps Script Web App URL manzili:</label>
+                    <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 mono-font text-xs focus:border-blue-600 outline-none">
+                    <div class="flex items-center gap-2 mt-2">
+                        <button type="button" onclick="saveGasUrl()"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                            URL manzilni saqlash
+                        </button>
+                        <span id="gas-save-feedback" class="text-xs font-bold text-emerald-600"></span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-800 text-xs">Google Apps Script (Code.gs) kodi:</span>
+                        <button type="button" onclick="copyGasScript()"
+                            class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                            <i class="fa-regular fa-copy mr-1"></i> Nusxalash
+                        </button>
+                    </div>
+                    <pre id="gas-code-snippet" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-[11px] mono-font overflow-x-auto">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Sana va vaqt", "Ism Familiya", "Sinf", "Variant",
+      "Yopiq test (75)", "Amaliy test (25)", "Jami ball (100)",
+      "Baho", "Sarflangan vaqt", "Ogohlantirishlar"
+    ]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.timestamp, data.studentName, data.studentClass, data.variant,
+    data.quizScore, data.practicalScore, data.totalScore,
+    data.grade, data.timeSpent, data.violations
+  ]);
+  return ContentService.createTextOutput("OK");
+}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SAVOLLAR BAZASINI KO'RISH VA QO'SHISH ==================== -->
+    <div id="question-bank-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-5">
+        <div class="max-w-5xl w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-blue-700 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-extrabold text-base sm:text-lg">Savollar va Amaliy Topshiriqlar Bazasi</h3>
+                    <p id="bank-modal-subtitle" class="text-xs text-blue-100">Jami: 108 ta nazariy savol + 16 ta amaliy masala</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="copyFullBankJs()"
+                        class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs transition">
+                        <i class="fa-regular fa-copy mr-1"></i> Bazani kod sifatida nusxalash
+                    </button>
+                    <button type="button" onclick="closeQuestionBankModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="bank-toast" class="hidden bg-emerald-50 border-b border-emerald-200 px-6 py-2 text-xs font-bold text-emerald-800"></div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+                <!-- Filter va yangi savol qo'shish -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 flex-1">
+                        <select id="bank-filter-topic" onchange="renderQuestionBankList()"
+                            class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white outline-none">
+                            <option value="ALL">Barcha mavzular (5 ta mavzu)</option>
+                            <option value="Kompyuter qurilmalari">1. Kompyuter qurilmalari</option>
+                            <option value="Kompyuter arxitekturasi">2. Kompyuter arxitekturasi</option>
+                            <option value="Git va GitHub">3. Git va GitHub (barcha buyruqlar)</option>
+                            <option value="Algoritmlash">4. Algoritmlash (chiziqli va tarmoqlanuvchi)</option>
+                            <option value="Internet qurilmalari va atamalari">5. Internet qurilmalari va atamalari</option>
+                        </select>
+                        <input type="text" id="bank-search-q" oninput="renderQuestionBankList()" placeholder="Buyruq yoki savol qidirish (masalan: git switch -c)..."
+                            class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none">
+                    </div>
+                    <button type="button" onclick="document.getElementById('new-question-box').classList.toggle('hidden')"
+                        class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
+                        + Yangi savol qo'shish
+                    </button>
+                </div>
+
+                <!-- Yangi savol qo'shish formasi -->
+                <div id="new-question-box" class="hidden p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-3">
+                    <div class="font-bold text-blue-900 text-sm">Bazaga yangi savol qo'shish</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <select id="add-q-topic" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                            <option value="Kompyuter qurilmalari">Kompyuter qurilmalari</option>
+                            <option value="Kompyuter arxitekturasi">Kompyuter arxitekturasi</option>
+                            <option value="Git va GitHub">Git va GitHub</option>
+                            <option value="Algoritmlash">Algoritmlash</option>
+                            <option value="Internet qurilmalari va atamalari">Internet qurilmalari va atamalari</option>
+                        </select>
+                        <select id="add-q-correct" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                            <option value="0">A varianti to'g'ri</option>
+                            <option value="1">B varianti to'g'ri</option>
+                            <option value="2">C varianti to'g'ri</option>
+                            <option value="3">D varianti to'g'ri</option>
+                        </select>
+                    </div>
+                    <input type="text" id="add-q-text" placeholder="Savol matnini yozing..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="add-q-a" placeholder="A variant" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                        <input type="text" id="add-q-b" placeholder="B variant" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                        <input type="text" id="add-q-c" placeholder="C variant" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                        <input type="text" id="add-q-d" placeholder="D variant" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="addQuestionToBank()" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs">
+                            Saqlash
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Savollar ro'yxati -->
+                <div id="bank-questions-container" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT MANTIQI VA KENGAYTIRILGAN BAZA ==================== -->
+    <script>
+        // Agar o'qituvchi Web App URL manzilini doimiy qilib shu yerga yozsa, barcha kompyuterlarda avtomatik ishlaydi:
+        const DEFAULT_GAS_URL = "";
+
+        // =========================================================================
+        // 1. KENGAYTIRILGAN SAVOLLAR BAZASI (108 TA SAVOL — 5 TA MAVZU)
+        // =========================================================================
+        const BASE_QUESTIONS_BANK = [
+            // -------------------- 1. KOMPYUTER QURILMALARI (20 TA) --------------------
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Kompyuter elektr manbaidan uzilganda ichidagi ma'lumotlar o'chib ketadigan vaqtinchalik tezkor xotira qaysi?",
+                options: ["RAM (Tezkor xotira)", "ROM (Doimiy xotira)", "SSD disk", "HDD disk"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Qog'ozdagi matn va rasmlarni raqamli ko'rinishga o'tkazib kompyuterga kirituvchi qurilma nima deb ataladi?",
+                options: ["Printer", "Skaner", "Plotter", "Proyektor"],
+                correct: 1
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Quyidagi qurilmalarning qaysi biri ma'lumot chiqarish (Output) qurilmasi hisoblanadi?",
+                options: ["Mikrofon", "Klaviatura", "Monitor", "Veb-kamera"],
+                correct: 2
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Zamonaviy kompyuterlarda ma'lumotlarni uzoq muddat saqlovchi, harakatlanuvchi mexanik qismlari bo'lmagan o'ta tezkor disk qaysi?",
+                options: ["HDD", "CD-ROM", "Floppy disk", "SSD"],
+                correct: 3
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Kompyuter yoqilganda qurilmalarni tekshiruvchi BIOS dasturi qaysi xotirada doimiy saqlanadi?",
+                options: ["ROM (Doimiy xotira)", "RAM", "Kesh xotira", "Registrlar"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Katta formatdagi muhandislik chizmalari, xaritalar va bannerlarni qog'ozga chop etuvchi qurilma nima?",
+                options: ["Skaner", "Plotter", "Digitayzer", "Trekbol"],
+                correct: 1
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Quyidagi qurilmalarning qaysi biri ham kiritish, ham chiqarish (Input/Output) vazifasini bajaradi?",
+                options: ["Sensorli ekran (Touchscreen)", "Oddiy sichqoncha", "Lazerli printer", "Mikrofon"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Monitor ekranidagi tasvirni tashkil etuvchi eng kichik nuqta nima deb ataladi?",
+                options: ["Bayt", "Piksel", "Dyuym", "Gerts"],
+                correct: 1
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Elektr toki to'satdan o'chib qolganda kompyuterni ma'lum daqiqa quvvat bilan ta'minlab turuvchi qurilma qaysi?",
+                options: ["UPS (Uzluksiz quvvat manbai)", "Modem", "Kuler", "Switch"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Tovush to'lqinlarini raqamli signalga aylantirib kompyuterga kirituvchi qurilma nima?",
+                options: ["Karnay (kolonka)", "Mikrofon", "Quloqchin", "Printer"],
+                correct: 1
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Lazerli printerlarda qog'ozga tasvir tushirish uchun qanday bo'yoq moddasi ishlatiladi?",
+                options: ["Suyuq siyoh", "Toner (quruq kukun)", "Bo'yoq lentasi", "Akvarel"],
+                correct: 1
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Monitor ekranining diagonali odatda qaysi o'lchov birligida ko'rsatiladi?",
+                options: ["Santimetr", "Dyuym (inch)", "Millimetr", "Metr"],
+                correct: 1
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Kompyuter tizim blokidagi barcha qurilmalarga moslashtirilgan doimiy kuchlanish tarqatuvchi qurilma qaysi?",
+                options: ["Quvvat bloki (PSU)", "Tezkor xotira", "Ovoz kartasi", "Tarmoq kartasi"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Grafik planshetda rasm chizish uchun foydalaniladigan maxsus elektron qalam nima deyiladi?",
+                options: ["Stilus (Stylus)", "Joystik", "Kursor", "Trekbol"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Qaysi port orqali zamonaviy monitor va televizorlarga ham yuqori sifatli video, ham audio signal uzatiladi?",
+                options: ["HDMI", "PS/2", "LPT", "VGA"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Kompyuter o'yinlarida boshqaruvni osonlashtiruvchi maxsus dastakli kiritish qurilmasi nima?",
+                options: ["Joystik (Joystick)", "Plotter", "Skaner", "Printer"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Klaviatura tugmalarining yuqori qatoridagi F1 dan F12 gacha bo'lgan tugmalar qanday nomlanadi?",
+                options: ["Funksional tugmalar", "Raqamli tugmalar", "Harf tugmalari", "Yo'nalish tugmalari"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "Protsessor va video kartani qizib ketishdan saqlovchi sovutish qurilmasi nima deb ataladi?",
+                options: ["Kuler (Cooler)", "Modem", "Soket", "Shina"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "USB qisqartmasining asosiy vazifasi nimadan iborat?",
+                options: ["Tashqi qurilmalarni kompyuterga universal ulash", "Internet tezligini o'lchash", "Ekran yorqinligini sozlash", "Faqat ovoz chiqarish"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter qurilmalari",
+                q: "3D obyektlarni qatlam-qatlam qilib jismoniy ko'rinishda yaratib beruvchi qurilma qaysi?",
+                options: ["3D-printer", "Lazerli skaner", "Shtrix-kod o'quvchi", "Veb-kamera"],
+                correct: 0
+            },
+
+            // -------------------- 2. KOMPYUTER ARXITEKTURASI (20 TA) --------------------
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Zamonaviy kompyuterlar arxitekturasining asosiy tamoyillarini (dasturiy boshqaruv va xotiraning bir jinsliligi) kim ishlab chiqqan?",
+                options: ["Blez Paskal", "Jon fon Neyman", "Charlz Bebbij", "Alan Tyuring"],
+                correct: 1
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Markaziy protsessor (CPU) tarkibida barcha arifmetik va mantiqiy amallarni bajaruvchi blok qanday ataladi?",
+                options: ["Boshqaruv qurilmasi (CU)", "Arifmetik-mantiqiy qurilma (ALU)", "Tezkor xotira (RAM)", "Doimiy xotira (ROM)"],
+                correct: 1
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Protsessorning bir soniyada bajaradigan taktlar sonini ko'rsatuvchi asosiy tezlik ko'rsatkichi nima?",
+                options: ["Takt chastotasi (GHz)", "Xotira sig'imi (GB)", "Ekran diagonali (dyuym)", "Tarmoq tezligi (Mbps)"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Kompyuterning barcha asosiy qurilmalarini (CPU, RAM, kengaytirish platalari) o'zaro bog'lovchi asosiy plata nima?",
+                options: ["Ona plata (Motherboard)", "Ovoz kartasi", "Tarmoq kartasi", "Quvvat bloki"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Protsessor va xotira o'rtasida ma'lumotlar, manzillar va boshqaruv signallarini uzatuvchi o'tkazgichlar majmui nima deyiladi?",
+                options: ["Tizimli shina (Bus)", "Kuler", "Soket", "Slot"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Protsessor ichida joylashgan, RAM dan ko'ra ancha tez ishlovchi o'ta tezkor xotira turi nima?",
+                options: ["Kesh xotira (Cache)", "Optik disk", "Qattiq disk", "Flesh-xotira"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Xotiradan buyruqlarni o'qish, tahlil qilish va boshqa qurilmalarga boshqaruv signallarini yuborish qaysi blokning vazifasi?",
+                options: ["Boshqaruv qurilmasi (CU)", "Arifmetik-mantiqiy qurilma (ALU)", "Qattiq disk", "Video karta"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "3D grafikalar, video montaj va murakkab tasvirlarni qayta ishlashga ixtisoslashgan protsessor qanday nomlanadi?",
+                options: ["CPU", "GPU (Grafik protsessor)", "BIOS", "PSU"],
+                correct: 1
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Fon Neyman arxitekturasiga ko'ra kompyuter xotirasida nimalar saqlanadi?",
+                options: ["Faqat sonlar", "Faqat dastur buyruqlari", "Ham dastur buyruqlari, ham qayta ishlanadigan ma'lumotlar", "Faqat rasm fayllari"],
+                correct: 2
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Protsessor ichidagi eng kichik va eng tezkor xotira katakchalari (joriy qiymatlarni saqlovchi) nima deyiladi?",
+                options: ["Registrlar", "Qattiq disk sektorlari", "CD-ROM", "Fleshka"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Ona platada protsessor o'rnatiladigan maxsus ulagich uya qanday nomlanadi?",
+                options: ["Soket (Socket)", "HDMI", "USB", "LAN"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Ko'p yadroli (Multi-core) protsessorning asosiy ustunligi nimada?",
+                options: ["Bir vaqtning o'zida bir nechta vazifani parallel bajarishi", "Monitorsiz ishlashi", "Internet tezligini oshirishi", "Elektr tokisiz ishlashi"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "64-bitli protsessor arxitekturasi 32-bitliga nisbatan qanday imkoniyat beradi?",
+                options: ["4 GB dan katta hajmdagi tezkor xotira (RAM) bilan ishlash", "Faqat matn yozish", "Klaviatura ishlatmaslik", "Printer ulamaslik"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Kompyuter elektr tarmog'idan o'chirilganda ham ona platadagi tizim soati va BIOS sozlamalarini saqlab turuvchi element nima?",
+                options: ["CMOS batareyasi", "Kuler", "Tarmoq kabeli", "Ovoz kartasi"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Axborot o'lchov birliklarida 1 Bayt necha bitga teng?",
+                options: ["8 bit", "4 bit", "16 bit", "10 bit"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Kompyuter protsessori barcha ma'lumot va buyruqlarni qaysi sanoq sistemasida qayta ishlaydi?",
+                options: ["Ikkilik sanoq sistemasida (0 va 1)", "O'nlik sanoq sistemasida", "Sakkizlik sanoq sistemasida", "O'n oltilik sanoq sistemasida"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Kesh xotiraning qaysi darajasi protsessor yadrosiga eng yaqin va eng tezkor hisoblanadi?",
+                options: ["L1 kesh", "L2 kesh", "L3 kesh", "RAM"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Tizimli shina tarkibiga kiruvchi qaysi shina xotira katakchasining raqamini (manzilini) uzatadi?",
+                options: ["Manzillar shinasi (Address Bus)", "Ma'lumotlar shinasi", "Boshqaruv shinasi", "Ovoz shinasi"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "Ona platada protsessor, tezkor xotira va tashqi qurilmalar o'rtasidagi ma'lumot almashinuvini muvofiqlashtiruvchi mikrosxemalar to'plami nima?",
+                options: ["Chipset", "Kuler", "Modem", "Monitor"],
+                correct: 0
+            },
+            {
+                topic: "Kompyuter arxitekturasi",
+                q: "An'anaviy BIOS o'rnini bosuvchi, zamonaviy grafik interfeysli va tez yuklanuvchi tizim dasturi qanday ataladi?",
+                options: ["UEFI", "MS-DOS", "Paint", "Excel"],
+                correct: 0
+            },
+
+            // -------------------- 3. GIT VA GITHUB (30 TA — BARCHA BUYRUQ VA BAYROQLAR) --------------------
+            {
+                topic: "Git va GitHub",
+                q: "`git init` buyrug'i nima vazifani bajaradi?",
+                options: [
+                    "Joriy papkada yangi lokal Git repozitoriyasini yaratadi va ishga tushiradi",
+                    "Loyihani GitHub serveriga yuklaydi",
+                    "Barcha fayllarni o'chirib tashlaydi",
+                    "Masofaviy repozitoriyni kompyuterga ko'chiradi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git commit` buyrug'ining asosiy vazifasi nima?",
+                options: [
+                    "Staging (tayyorlov) hududidagi o'zgarishlarni lokal repozitoriy tarixiga saqlaydi (muhrlaydi)",
+                    "Yangi papka yaratadi",
+                    "GitHub'dan o'zgarishlarni yuklab oladi",
+                    "Tarmoqlarni o'chirib tashlaydi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git commit -m \"Xabar\"` buyrug'idagi `-m` bayrog'i (flag) nimani anglatadi?",
+                options: [
+                    "Message — kommit uchun izoh (xabar) matnini to'g'ridan-to'g'ri buyruq satrida kiritishni",
+                    "Merge — tarmoqlarni birlashtirishni",
+                    "Move — faylni boshqa papkaga ko'chirishni",
+                    "Main — asosiy tarmoqni o'chirishni"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "Git va GitHub'da `origin` so'zi nimani bildiradi?",
+                options: [
+                    "GitHub'dagi masofaviy (remote) repozitoriy manzilining standart qisqa nomi (taxallusi)",
+                    "Kompyuterdagi lokal papkaning nomi",
+                    "Faqat o'chirilgan fayllar ro'yxati",
+                    "Git dasturining versiya raqami"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git push` buyrug'i nima ish bajaradi?",
+                options: [
+                    "Lokal kompyuterda saqlangan kommitlarni masofaviy GitHub repozitoriyasiga yuklaydi",
+                    "GitHub'dagi loyihani kompyuterga birinchi marta yuklab oladi",
+                    "Yangi lokal Git repozitoriyasini yaratadi",
+                    "Fayllar holatini tekshiradi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git push -u origin main` buyrug'idagi `-u` (`--set-upstream`) bayrog'i nima vazifa bajaradi?",
+                options: [
+                    "Lokal `main` tarmog'ini masofaviy `origin/main` tarmog'iga bog'lab qo'yadi, keyingi safar faqat `git push` yozish yetarli bo'ladi",
+                    "Barcha oldingi kommitlarni bekor qiladi",
+                    "Yangi foydalanuvchi akkauntini yaratadi",
+                    "Repozitoriyni yopiq (private) holatga o'tkazadi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git merge <branch>` buyrug'i nima qiladi?",
+                options: [
+                    "Ko'rsatilgan `<branch>` tarmog'idagi o'zgarishlarni joriy (masalan, `main`) tarmoqqa qo'shib birlashtiradi",
+                    "Yangi tarmoq yaratadi va unga o'tadi",
+                    "Loyihani GitHub'dan o'chiradi",
+                    "Fayllarni staging hududidan chiqaradi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "Zamonaviy Git va GitHub repozitoriylarida `main` nima?",
+                options: [
+                    "Loyihaning asosiy (bosh) tarmog'ining standart nomi",
+                    "Git dasturini o'rnatuvchi fayl",
+                    "Xatoliklar saqlanadigan jurnal",
+                    "Parollarni shifrlash kaliti"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git branch` buyrug'i (qo'shimcha parametrsiz) nima vazifani bajaradi?",
+                options: [
+                    "Lokal repozitoriydagi barcha mavjud tarmoqlar ro'yxatini ko'rsatadi va joriy tarmoqni belgilaydi",
+                    "Loyihani GitHub serveriga yuboradi",
+                    "Yangi kommit yaratadi",
+                    "Masofaviy repozitoriyni klonlaydi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git branch -M main` buyrug'idagi `-M` bayrog'i nima qiladi?",
+                options: [
+                    "Joriy tarmoq nomini majburan (force move/rename) `main` nomiga o'zgartiradi",
+                    "Barcha tarmoqlarni o'chirib tashlaydi",
+                    "Yangi kommit xabarini yozadi",
+                    "GitHub'dan fayllarni yuklab oladi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git checkout <branch>` buyrug'ining vazifasi nima?",
+                options: [
+                    "Ishchi katalogni ko'rsatilgan `<branch>` tarmog'iga o'tkazadi (tarmoqni almashtiradi)",
+                    "Loyihani GitHub'ga yuklaydi",
+                    "Yangi repozitoriy yaratadi",
+                    "Barcha o'zgarishlarni kommit qiladi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git checkout -b yangi-tarmoq` buyrug'idagi `-b` bayrog'i nimani bildiradi?",
+                options: [
+                    "`yangi-tarmoq` nomli yangi tarmoq yaratadi va darhol o'sha tarmoqqa o'tadi",
+                    "Faqat eski tarmoqlarni o'chiradi",
+                    "Fayllarni zaxira nusxaga oladi",
+                    "Kommit tarixini tozalaydi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "Zamonaviy Git versiyalarida `git switch <branch>` buyrug'i nima uchun ishlatiladi?",
+                options: [
+                    "Mavjud tarmoqlar o'rtasida xavfsiz va tushunarli tarzda almashish (o'tish) uchun",
+                    "GitHub akkauntidan chiqish uchun",
+                    "Fayllarni o'chirish uchun",
+                    "Masofaviy URL manzil qo'shish uchun"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git switch -c feature` buyrug'idagi `-c` bayrog'i (`--create`) nima ish bajaradi?",
+                options: [
+                    "`feature` nomli yangi tarmoq yaratadi (create) va darhol unga o'tadi",
+                    "Kommitni bekor qiladi (cancel)",
+                    "Repozitoriyni kompyuterga yuklab oladi (clone)",
+                    "Fayllarni siqadi (compress)"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git checkout -b dizayn` va `git switch -c dizayn` buyruqlarining umumiy jihati nimada?",
+                options: [
+                    "Ikkalasi ham `dizayn` nomli yangi tarmoq yaratib, darhol o'sha tarmoqqa o'tadi",
+                    "Ikkalasi ham loyihani GitHub'dan o'chiradi",
+                    "Ikkalasi ham yangi `git init` qiladi",
+                    "Ikkalasi ham kommit xabarini o'zgartiradi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git add .` buyrug'idagi nuqta (`.`) nimani anglatadi?",
+                options: [
+                    "Joriy papkadagi barcha yangi va o'zgartirilgan fayllarni Staging hududiga qo'shishni",
+                    "Faqat bitta faylni o'chirishni",
+                    "Loyihani yakunlashni",
+                    "Tarmoq nomini o'zgartirishni"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git status` buyrug'i dasturchiga qanday ma'lumot beradi?",
+                options: [
+                    "Qaysi fayllar o'zgarganini, qaysilari kommitga tayyorligini va joriy tarmoq nomini ko'rsatadi",
+                    "Internet tezligini ko'rsatadi",
+                    "GitHub parolini ko'rsatadi",
+                    "Kompyuter xotirasini tozalaydi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git clone <url>` buyrug'i qachon ishlatiladi?",
+                options: [
+                    "GitHub'dagi mavjud masofaviy repozitoriyni barcha fayllari va tarixi bilan kompyuterga nusxalab olish uchun",
+                    "Lokal fayllarni serverga yuborish uchun",
+                    "Yangi tarmoq ochish uchun",
+                    "Kommitga izoh yozish uchun"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git pull` buyrug'i qanday ikkita amalni ketma-ket bajaradi?",
+                options: [
+                    "Masofaviy repozitoriydagi yangi o'zgarishlarni yuklab oladi (`fetch`) va joriy tarmoqqa birlashtiradi (`merge`)",
+                    "Yangi tarmoq yaratadi va uni o'chiradi",
+                    "Fayllarni qo'shadi va kompyuterni o'chiradi",
+                    "Lokal repozitoriy yaratadi va nomini o'zgartiradi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git remote add origin <url>` buyrug'i nima uchun kerak?",
+                options: [
+                    "Lokal kompyuterdagi repozitoriyni GitHub'dagi masofaviy repozitoriy manzili bilan `origin` nomi ostida bog'lash uchun",
+                    "Yangi HTML fayl yaratish uchun",
+                    "Barcha tarmoqlarni birlashtirish uchun",
+                    "Kommit tarixini o'chirish uchun"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`git log` buyrug'i ekranga nimani chiqaradi?",
+                options: [
+                    "Loyihada bajarilgan barcha kommitlar tarixini (muallif, sana, hash-kod va kommit xabarini)",
+                    "Kompyuterdagi barcha rasmlarni",
+                    "Tarmoq kabeli holatini",
+                    "Brauzer tarixini"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "Git va GitHub o'rtasidagi asosiy farq nimada?",
+                options: [
+                    "Git — kompyuterda ishlovchi versiyalarni boshqarish dasturi; GitHub — Git repozitoriylarini bulutda saqlovchi veb-platforma",
+                    "Ikkalasi ham faqat rasm chizish dasturi",
+                    "GitHub internetsiz ishlaydi, Git esa faqat internetda ishlaydi",
+                    "Hech qanday farqi yo'q"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`.gitignore` faylining vazifasi nima?",
+                options: [
+                    "Git kuzatmasligi va GitHub'ga yuklamasligi kerak bo'lgan fayl hamda papkalar ro'yxatini belgilash",
+                    "Loyihaning asosiy bosh sahifasini yaratish",
+                    "Barcha kommitlarni avtomatik push qilish",
+                    "Tarmoq nomini `main` qilish"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "GitHub'da `Fork` tugmasi bosilganda nima sodir bo'ladi?",
+                options: [
+                    "Boshqa foydalanuvchining ochiq repozitoriysidan sizning GitHub akkauntingizga mustaqil nusxa ko'chiriladi",
+                    "Repozitoriy butunlay o'chib ketadi",
+                    "Kompyuter qayta yonadi",
+                    "Fayl nomi o'zgaradi"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "GitHub'da `Pull Request` (PR) nima uchun ochiladi?",
+                options: [
+                    "Bir tarmoqdagi o'zgarishlarni tekshirib, asosiy (`main`) tarmoqqa qo'shishni taklif qilish uchun",
+                    "Akkaunt parolini tiklash uchun",
+                    "Loyihani yashirish uchun",
+                    "Kompyuterdan fayl o'chirish uchun"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "`README.md` fayli GitHub repozitoriysida qanday vazifani bajaradi?",
+                options: [
+                    "Loyiha haqida umumiy ma'lumot, o'rnatish va foydalanish yo'riqnomasini ko'rsatuvchi bosh sahifa hujjati",
+                    "Faqat parollar saqlanadigan maxfiy fayl",
+                    "Video fayllarni siquvchi dastur",
+                    "Tarmoqlarni o'chiruvchi skript"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "Lokal repozitoriydagi keraksiz tarmoqni o'chirish uchun qaysi buyruq ishlatiladi?",
+                options: [
+                    "`git branch -d <branch-nomi>`",
+                    "`git init -d`",
+                    "`git push -d`",
+                    "`git status -d`"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "Fayllardagi hali kommit qilinmagan qator-baqator o'zgarishlarni ko'rish uchun qaysi buyruq ishlatiladi?",
+                options: [
+                    "`git diff`",
+                    "`git init`",
+                    "`git clone`",
+                    "`git branch`"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "Yangi loyihani GitHub'ga birinchi marta yuklashda buyruqlarning to'g'ri ketma-ketligi qaysi?",
+                options: [
+                    "`git init` → `git add .` → `git commit -m \"...\"` → `git branch -M main` → `git remote add origin <url>` → `git push -u origin main`",
+                    "`git push` → `git init` → `git commit`",
+                    "`git merge` → `git pull` → `git init`",
+                    "`git switch` → `git clone` → `git status`"
+                ],
+                correct: 0
+            },
+            {
+                topic: "Git va GitHub",
+                q: "Masofaviy repozitoriy (`origin`) manzilini tekshirish uchun qaysi buyruq yoziladi?",
+                options: [
+                    "`git remote -v`",
+                    "`git init -v`",
+                    "`git merge -v`",
+                    "`git switch -v`"
+                ],
+                correct: 0
+            },
+
+            // -------------------- 4. ALGORITMLASH (CHIZIQLI VA TARMOQLANUVCHI) (20 TA) --------------------
+            {
+                topic: "Algoritmlash",
+                q: "Flowgorithm dasturida algoritmning boshlanishi (`Main`) va tugashini (`End`) ifodalovchi blok qanday shaklda bo'ladi?",
+                options: ["Oval (ellips)", "Romb", "To'g'ri to'rtburchak", "Parallelogram"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Flowgorithm muhitida shart tekshirish va tarmoqlanishni amalga oshiruvchi blok shakli qaysi?",
+                options: ["Parallelogram", "Romb", "Oval", "Doira"],
+                correct: 1
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Flowgorithm dasturida qiymat kiritish (`Input`) va natija chiqarish (`Output`) uchun qaysi shakl ishlatiladi?",
+                options: ["To'g'ri to'rtburchak", "Romb", "Parallelogram", "Oval"],
+                correct: 2
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Flowgorithm muhitida o'zgaruvchilarga qiymat berish va arifmetik hisoblash formulalari qaysi shakl ichiga yoziladi?",
+                options: ["To'g'ri to'rtburchak", "Oval", "Romb", "Parallelogram"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Barcha buyruqlari hech qanday shartsiz, yozilgan tartibda ketma-ket bir marta bajariladigan algoritm turi nima?",
+                options: ["Chiziqli algoritm", "Tarmoqlanuvchi algoritm", "Takrorlanuvchi algoritm", "Yordamchi algoritm"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Qo'yilgan shartning rost (`True`) yoki yolg'on (`False`) ekanligiga qarab ikki yo'ldan birini tanlaydigan algoritm turi qaysi?",
+                options: ["Chiziqli algoritm", "Tarmoqlanuvchi algoritm", "Siklik algoritm", "Oddiy algoritm"],
+                correct: 1
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Algoritmlashda `19 mod 5` ifodasining natijasi nechaga teng? (`mod` — bo'lishdan qolgan qoldiq)",
+                options: ["4", "3", "5", "14"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Butun sonli bo'lish amalida `27 div 4` ifodasining qiymati nechaga teng? (`div` — butun qismni olish)",
+                options: ["6", "3", "7", "5"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Algoritmning chekli qadamlardan so'ng albatta aniq bir natijaga olib kelish xossasi nima deb ataladi?",
+                options: ["Natijaviylik", "Ommaviylik", "Diskretlik", "Tushunarlilik"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Algoritmning bir xil turdagi ko'plab masalalarni yechish uchun yaroqli bo'lish xossasi nima?",
+                options: ["Ommaviylik", "Diskretlik", "Aniqlik", "Natijaviylik"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Algoritmning har bir qadami qat'iy, bir ma'noli va ijrochiga tushunarli bo'lishi kerakligini bildiruvchi xossa qaysi?",
+                options: ["Aniqlik (Determinantlik)", "Ommaviylik", "Cheklilik", "Grafiklik"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Algoritmni alohida tugallangan qadamlar (bosqichlar) ketma-ketligi ko'rinishida tasvirlash xossasi nima?",
+                options: ["Diskretlik", "Ommaviylik", "Natijaviylik", "Shartlilik"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Flowgorithm dasturida butun sonli o'zgaruvchilarni e'lon qilish (`Declare`) uchun qaysi ma'lumot turi tanlanadi?",
+                options: ["Integer", "Real", "String", "Boolean"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Haqiqiy (kasr) sonlarni saqlash uchun Flowgorithm dasturida qaysi ma'lumot turi ishlatiladi?",
+                options: ["Real", "Integer", "String", "Boolean"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Matnli ma'lumotlarni saqlash uchun Flowgorithm'da qaysi o'zgaruvchi turi ishlatiladi?",
+                options: ["String", "Integer", "Real", "Boolean"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Agar `x = 6` va `y = 3` bo'lsa, `x = x + y * 4` amalidan keyin `x` ning qiymati nechaga teng bo'ladi?",
+                options: ["18", "36", "13", "24"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Tarmoqlanuvchi algoritmda shart bajarilganda (`Ha`) ham, bajarilmaganda (`Yo'q`) ham alohida amallar bajarilsa, bu qanday tarmoqlanish deyiladi?",
+                options: ["To'liq tarmoqlanish", "To'liqsiz tarmoqlanish", "Chiziqli tarmoqlanish", "Takroriy tarmoqlanish"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Ikkita shartning bir vaqtda rost bo'lishini tekshiruvchi mantiqiy operator qaysi?",
+                options: ["AND (VA)", "OR (YOKI)", "NOT (EMAS)", "MOD"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "`n` sonining juft ekanligini tekshiruvchi to'g'ri shart ifodasi qaysi?",
+                options: ["`n mod 2 == 0`", "`n div 2 == 0`", "`n + 2 == 0`", "`n * 2 == 0`"],
+                correct: 0
+            },
+            {
+                topic: "Algoritmlash",
+                q: "Algoritmni geometrik shakllar va yo'nalish strelkalari yordamida grafik tasvirlash usuli nima deb ataladi?",
+                options: ["Blok-sxema", "So'zli usul", "Jadval usuli", "Dastur matni"],
+                correct: 0
+            },
+
+            // -------------------- 5. INTERNET QURILMALARI VA ATAMALAR (18 TA) --------------------
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Uy yoki maktab tarmog'idagi kompyuter va telefonlarni Internet tarmog'iga ulovchi va trafikni yo'naltiruvchi qurilma nima?",
+                options: ["Router (Marshrutizator)", "Skaner", "Printer", "UPS"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Inson uchun qulay bo'lgan domen nomlarini (masalan, kundalik.com) kompyuter tushunadigan IP-manzilga aylantirib beruvchi tizim nima?",
+                options: ["DNS", "HTTP", "URL", "HTML"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Internet tarmog'iga ulangan har bir qurilmaga beriladigan takrorlanmas raqamli manzil nima deb ataladi?",
+                options: ["IP-manzil", "PIN-kod", "HTML-kod", "URL-manzil"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Veb-sayt va foydalanuvchi o'rtasida ma'lumotlarni shifrlangan va xavfsiz holda uzatuvchi protokol qaysi?",
+                options: ["HTTPS", "HTTP", "FTP", "SMTP"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Foydalanuvchilarga Internet tarmog'iga ulanish xizmatini taqdim etuvchi tashkilot nima deb ataladi?",
+                options: ["Internet-provayder (ISP)", "Brauzer", "Server", "Domen"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Mahalliy tarmoqda (masalan, informatika xonasida) bir nechta kompyuterlarni kabel orqali o'zaro ulovchi tarmoq qurilmasi qaysi?",
+                options: ["Switch (Kommutator)", "Skaner", "Plotter", "Mikrofon"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Internetdagi har bir veb-sahifa yoki faylning to'liq manzilini ko'rsatuvchi satr (masalan, https://uzedu.uz) nima deb ataladi?",
+                options: ["URL", "DNS", "RAM", "CPU"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Veb-sahifalarni ko'rish va internetda ishlash uchun mo'ljallangan dastur (Chrome, Edge, Firefox) nima deyiladi?",
+                options: ["Brauzer", "Server", "Modem", "Provayder"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Boshqa kompyuterlar (mijozlar) so'rovlariga javob beruvchi va veb-saytlarni o'zida doimiy saqlovchi kuchli kompyuter nima?",
+                options: ["Server", "Klient", "Switch", "Repeater"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Kompyuterning raqamli signallarini aloqa liniyasi signallariga va aksincha o'zgartiruvchi qurilma qaysi?",
+                options: ["Modem", "Printer", "Monitor", "Klaviatura"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "O'zbekiston Respublikasining yuqori darajali milliy domen zonasi qaysi?",
+                options: [".uz", ".com", ".org", ".net"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Simsiz Wi-Fi tarmog'i qamrov doirasini kengaytirish uchun signalni kuchaytirib uzatuvchi qurilma nima deyiladi?",
+                options: ["Repeater (Takrorlagich)", "Skaner", "Plotter", "Kuler"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Tarmoq xavfsizligini ta'minlaydigan va ruxsatsiz kiruvchi/chiquvchi trafikni filtrlaydigan himoya tizimi nima?",
+                options: ["Firewall (Tarmoqlararo ekran)", "Archiver", "Brauzer", "Kompilyator"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Bir bino yoki maktab doirasidagi kompyuterlarni birlashtiruvchi mahalliy kompyuter tarmog'i qanday qisqartma bilan yuritiladi?",
+                options: ["LAN", "WAN", "DNS", "URL"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Internetda ma'lumot uzatish tezligi odatda qaysi birlikda o'lchanadi?",
+                options: ["Mbps (Megabit/soniya)", "GHz (Gigagerts)", "DPI", "Watt"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Simli mahalliy tarmoqqa simsiz Wi-Fi qurilmalarni ulash imkonini beruvchi qurilma nima deb ataladi?",
+                options: ["Access Point (Kirish nuqtasi)", "Plotter", "Skaner", "UPS"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Tarmoqdagi biror server yoki qurilmaning aloqada bor-yo'qligini va javob qaytarish vaqtini tekshiruvchi buyruq nima?",
+                options: ["Ping", "Print", "Paint", "Push"],
+                correct: 0
+            },
+            {
+                topic: "Internet qurilmalari va atamalari",
+                q: "Veb-sahifalarning tuzilishi va mazmunini yaratish uchun ishlatiladigan gipermatnli belgilash tili qaysi?",
+                options: ["HTML", "IPv4", "USB", "BIOS"],
+                correct: 0
+            }
+        ];
+
+        // =========================================================================
+        // 2. KENGAYTIRILGAN AMALIY BLOK-SXEMA MASALALARI BAZASI (16 TA MASALA)
+        // =========================================================================
+        const BASE_PRACTICAL_BANK = [
+            // --- Chiziqli algoritmlar (8 ta) ---
+            {
+                kind: "chiziqli",
+                typeName: "Chiziqli algoritm",
+                title: "To'g'ri to'rtburchak yuzini hisoblash",
+                desc: "Tomonlari a va b bo'lgan to'g'ri to'rtburchakning yuzi S = a * b ni hisoblab ekranga chiqaruvchi blok-sxemani tuzing.",
+                inVars: ["a", "b"],
+                calcTokens: ["s", "a", "b"],
+                outVars: ["s"],
+                sampleInputs: { a: 5, b: 4 }
+            },
+            {
+                kind: "chiziqli",
+                typeName: "Chiziqli algoritm",
+                title: "To'g'ri to'rtburchak perimetrini hisoblash",
+                desc: "Tomonlari a va b bo'lgan to'g'ri to'rtburchakning perimetri P = 2 * (a + b) ni hisoblab ekranga chiqaruvchi blok-sxemani tuzing.",
+                inVars: ["a", "b"],
+                calcTokens: ["p", "2", "a", "b"],
+                outVars: ["p"],
+                sampleInputs: { a: 6, b: 3 }
+            },
+            {
+                kind: "chiziqli",
+                typeName: "Chiziqli algoritm",
+                title: "Uchta sonning o'rta arifmetigini topish",
+                desc: "Kiritilgan a, b va c sonlarining o'rta arifmetigi M = (a + b + c) / 3 ni hisoblovchi blok-sxema tuzing.",
+                inVars: ["a", "b", "c"],
+                calcTokens: ["m", "3"],
+                outVars: ["m"],
+                sampleInputs: { a: 4, b: 5, c: 6 }
+            },
+            {
+                kind: "chiziqli",
+                typeName: "Chiziqli algoritm",
+                title: "Kvadratning perimetrini hisoblash",
+                desc: "Tomoni a ga teng bo'lgan kvadratning perimetri P = 4 * a ni hisoblab ekranga chiqaruvchi blok-sxema tuzing.",
+                inVars: ["a"],
+                calcTokens: ["p", "4", "a"],
+                outVars: ["p"],
+                sampleInputs: { a: 7 }
+            },
+            {
+                kind: "chiziqli",
+                typeName: "Chiziqli algoritm",
+                title: "Bosib o'tilgan yo'lni hisoblash",
+                desc: "Avtomobil v tezlik bilan t soat harakatlandi. Bosib o'tilgan yo'l S = v * t ni hisoblovchi blok-sxema chizing.",
+                inVars: ["v", "t"],
+                calcTokens: ["s", "v", "t"],
+                outVars: ["s"],
+                sampleInputs: { v: 60, t: 2 }
+            },
+            {
+                kind: "chiziqli",
+                typeName: "Chiziqli algoritm",
+                title: "Selsiydan Farengeytga o'tkazish",
+                desc: "Selsiy shkalasida berilgan c haroratni F = c * 1.8 + 32 formulasi bo'yicha Farengeytga o'tkazuvchi blok-sxema tuzing.",
+                inVars: ["c"],
+                calcTokens: ["f", "c", "32"],
+                outVars: ["f"],
+                sampleInputs: { c: 25 }
+            },
+            {
+                kind: "chiziqli",
+                typeName: "Chiziqli algoritm",
+                title: "Doira yuzini hisoblash",
+                desc: "Radiusi r bo'lgan doiraning yuzini S = 3.14 * r * r formulasi orqali hisoblab ekranga chiqaruvchi blok-sxemani tuzing.",
+                inVars: ["r"],
+                calcTokens: ["s", "3.14", "r"],
+                outVars: ["s"],
+                sampleInputs: { r: 3 }
+            },
+            {
+                kind: "chiziqli",
+                typeName: "Chiziqli algoritm",
+                title: "Uchburchak perimetrini topish",
+                desc: "Tomonlari a, b va c bo'lgan uchburchakning perimetri P = a + b + c ni hisoblab ekranga chiqaruvchi blok-sxema tuzing.",
+                inVars: ["a", "b", "c"],
+                calcTokens: ["p", "a", "b", "c"],
+                outVars: ["p"],
+                sampleInputs: { a: 3, b: 4, c: 5 }
+            },
+
+            // --- Tarmoqlanuvchi algoritmlar (8 ta) ---
+            {
+                kind: "tarmoqlanuvchi",
+                typeName: "Tarmoqlanuvchi algoritm",
+                title: "Sonning juft yoki toqligini aniqlash",
+                desc: "Kiritilgan n butun soni juft (n % 2 == 0 yoki n mod 2 == 0) bo'lsa 'Juft', aks holda 'Toq' so'zini chiqaruvchi blok-sxema tuzing.",
+                inVars: ["n"],
+                condTokens: ["n", "2", "0"],
+                trueTokens: ["juft"],
+                falseTokens: ["toq"],
+                sampleInputs: { n: 8 }
+            },
+            {
+                kind: "tarmoqlanuvchi",
+                typeName: "Tarmoqlanuvchi algoritm",
+                title: "Ikki sondan kattasini aniqlash",
+                desc: "Kiritilgan a va b sonlaridan kattasini (a > b) ekranga chiqaruvchi tarmoqlanuvchi blok-sxema tuzing.",
+                inVars: ["a", "b"],
+                condTokens: ["a", "b"],
+                trueTokens: ["a"],
+                falseTokens: ["b"],
+                sampleInputs: { a: 14, b: 9 }
+            },
+            {
+                kind: "tarmoqlanuvchi",
+                typeName: "Tarmoqlanuvchi algoritm",
+                title: "Imtihon natijasini tekshirish",
+                desc: "O'quvchi to'plagan ball >= 56 bo'lsa 'O'tdi', aks holda 'O'tmadi' xabarini chiqaruvchi blok-sxema tuzing.",
+                inVars: ["ball"],
+                condTokens: ["56"],
+                trueTokens: ["otdi", "o'tdi"],
+                falseTokens: ["otmadi", "o'tmadi"],
+                sampleInputs: { ball: 75 }
+            },
+            {
+                kind: "tarmoqlanuvchi",
+                typeName: "Tarmoqlanuvchi algoritm",
+                title: "Sonning musbat ekanligini aniqlash",
+                desc: "Kiritilgan x soni 0 dan katta (x > 0) bo'lsa 'Musbat', aks holda 'Manfiy' deb ekranga chiqaruvchi blok-sxema tuzing.",
+                inVars: ["x"],
+                condTokens: ["x", "0"],
+                trueTokens: ["musbat"],
+                falseTokens: ["manfiy", "emas"],
+                sampleInputs: { x: 10 }
+            },
+            {
+                kind: "tarmoqlanuvchi",
+                typeName: "Tarmoqlanuvchi algoritm",
+                title: "Ikki sondan kichigini aniqlash",
+                desc: "Kiritilgan x va y sonlaridan kichigini (x < y) ekranga chiqaruvchi tarmoqlanuvchi blok-sxema tuzing.",
+                inVars: ["x", "y"],
+                condTokens: ["x", "y"],
+                trueTokens: ["x"],
+                falseTokens: ["y"],
+                sampleInputs: { x: 4, y: 12 }
+            },
+            {
+                kind: "tarmoqlanuvchi",
+                typeName: "Tarmoqlanuvchi algoritm",
+                title: "Havo haroratini baholash",
+                desc: "Havo harorati t < 0 bo'lsa 'Sovuq', aks holda 'Iliq' so'zini ekranga chiqaruvchi blok-sxema tuzing.",
+                inVars: ["t"],
+                condTokens: ["t", "0"],
+                trueTokens: ["sovuq"],
+                falseTokens: ["iliq", "issiq"],
+                sampleInputs: { t: -2 }
+            },
+            {
+                kind: "tarmoqlanuvchi",
+                typeName: "Tarmoqlanuvchi algoritm",
+                title: "Sonning 5 ga bo'linishini tekshirish",
+                desc: "Kiritilgan k soni 5 ga qoldiqsiz bo'linsa (k % 5 == 0) 'Bo'linadi', aks holda 'Bo'linmaydi' xabarini chiqaruvchi blok-sxema tuzing.",
+                inVars: ["k"],
+                condTokens: ["k", "5", "0"],
+                trueTokens: ["bolinadi", "bo'linadi"],
+                falseTokens: ["bolinmaydi", "bo'linmaydi"],
+                sampleInputs: { k: 25 }
+            },
+            {
+                kind: "tarmoqlanuvchi",
+                typeName: "Tarmoqlanuvchi algoritm",
+                title: "Yosh chegarasini tekshirish",
+                desc: "Foydalanuvchi yoshi yosh >= 18 bo'lsa 'Ruxsat', aks holda 'Taqiqlangan' so'zini ekranga chiqaruvchi blok-sxema tuzing.",
+                inVars: ["yosh"],
+                condTokens: ["18"],
+                trueTokens: ["ruxsat"],
+                falseTokens: ["taqiq"],
+                sampleInputs: { yosh: 18 }
+            }
+        ];
+
+        // =========================================================================
+        // 3. ILOVA HOLATI (STATE) VA TASODIFIY GENERATSIYA
+        // =========================================================================
+        let examState = {
+            studentName: "",
+            studentClass: "",
+            variant: 1,
+            started: false,
+            finished: false,
+            totalSeconds: 90 * 60,
+            remainingSeconds: 90 * 60,
+            timerId: null,
+            violations: 0,
+            activeSection: "quiz",
+            currentQIdx: 0,
+            sessionQuestions: [],
+            sessionPractical: [],
+            userAnswers: new Array(25).fill(null),
+            currentPIdx: 0,
+            // Har bir amaliy masala uchun blok-sxema daraxti (boshida bo'sh: faqat Boshlash va Tugash turadi)
+            flowcharts: [[], [], [], [], []],
+            // Joriy tanlangan '+' nuqtasi: { path: [], index: 0 }
+            insertTarget: { path: [], index: 0 },
+            // Tahrirlanayotgan blok manzili
+            editingNodeLoc: null,
+            lastPayload: null
+        };
+
+        function getCombinedQuestions() {
+            let extra = [];
+            try {
+                extra = JSON.parse(localStorage.getItem("inf8_extra_questions") || "[]");
+            } catch (_) { extra = []; }
+            return [...BASE_QUESTIONS_BANK, ...extra];
+        }
+
+        function shuffleArray(list) {
+            const arr = [...list];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function buildRandomExamSet() {
+            const allQ = getCombinedQuestions();
+            const topics = [
+                "Kompyuter qurilmalari",
+                "Kompyuter arxitekturasi",
+                "Git va GitHub",
+                "Algoritmlash",
+                "Internet qurilmalari va atamalari"
+            ];
+
+            let chosenQ = [];
+            topics.forEach(t => {
+                const pool = allQ.filter(item => item.topic === t);
+                const picked = shuffleArray(pool).slice(0, 5);
+                picked.forEach(qObj => {
+                    // Javob variantlarini ham har safar aralashtiramiz
+                    const mapped = qObj.options.map((text, idx) => ({
+                        text,
+                        isRight: idx === qObj.correct
+                    }));
+                    const mixedOpts = shuffleArray(mapped);
+                    chosenQ.push({
+                        topic: qObj.topic,
+                        q: qObj.q,
+                        options: mixedOpts.map(m => m.text),
+                        correct: mixedOpts.findIndex(m => m.isRight)
+                    });
+                });
+            });
+
+            // Savollarning umumiy tartibini ham aralashtiramiz
+            examState.sessionQuestions = shuffleArray(chosenQ);
+
+            // 5 ta amaliy masala (2 ta chiziqli + 3 ta tarmoqlanuvchi)
+            const linearList = shuffleArray(BASE_PRACTICAL_BANK.filter(p => p.kind === "chiziqli"));
+            const branchList = shuffleArray(BASE_PRACTICAL_BANK.filter(p => p.kind === "tarmoqlanuvchi"));
+            examState.sessionPractical = shuffleArray([
+                ...linearList.slice(0, 2),
+                ...branchList.slice(0, 3)
+            ]);
+        }
+
+        // =========================================================================
+        // 4. KIRISH VA TESTNI BOSHLASH
+        // =========================================================================
+        function chooseVariant(v) {
+            examState.variant = v;
+            const b1 = document.getElementById("btn-variant-1");
+            const b2 = document.getElementById("btn-variant-2");
+            if (v === 1) {
+                b1.className = "p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2";
+                b1.innerHTML = `<i class="fa-solid fa-circle-dot"></i><span>1-Variant</span>`;
+                b2.className = "p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:border-blue-300 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2";
+                b2.innerHTML = `<i class="fa-regular fa-circle"></i><span>2-Variant</span>`;
+            } else {
+                b2.className = "p-3.5 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2";
+                b2.innerHTML = `<i class="fa-solid fa-circle-dot"></i><span>2-Variant</span>`;
+                b1.className = "p-3.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:border-blue-300 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2";
+                b1.innerHTML = `<i class="fa-regular fa-circle"></i><span>1-Variant</span>`;
+            }
+        }
+
+        function beginTest() {
+            const nameVal = document.getElementById("input-fullname").value.trim();
+            const classVal = document.getElementById("input-class").value;
+            const errBox = document.getElementById("login-error");
+            const errMsg = document.getElementById("login-error-msg");
+
+            if (nameVal.length < 3) {
+                errMsg.textContent = "Iltimos, ism va familiyangizni to'liq kiriting!";
+                errBox.classList.remove("hidden");
+                return;
+            }
+            if (!classVal) {
+                errMsg.textContent = "Iltimos, sinfingizni tanlang!";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            errBox.classList.add("hidden");
+            examState.studentName = nameVal;
+            examState.studentClass = classVal;
+            examState.started = true;
+
+            buildRandomExamSet();
+            enterFullscreenMode();
+
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("exam-screen").classList.remove("hidden");
+
+            document.getElementById("top-student-name").textContent = examState.studentName;
+            document.getElementById("top-student-class").textContent = examState.studentClass;
+            document.getElementById("top-variant").textContent = `${examState.variant}-Variant`;
+
+            renderQuizGrid();
+            renderCurrentQuestion();
+            renderPracticalTabs();
+            renderCurrentPractical();
+            startCountdown();
+        }
+
+        // =========================================================================
+        // 5. FULLSCREEN VA ANTI-CHEAT HIMOYASI
+        // =========================================================================
+        function enterFullscreenMode() {
+            const el = document.documentElement;
+            try {
+                if (el.requestFullscreen) el.requestFullscreen();
+                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            } catch (_) {}
+        }
+
+        function exitFullscreenMode() {
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            } catch (_) {}
+        }
+
+        function returnToFullScreen() {
+            enterFullscreenMode();
+            document.getElementById("violation-banner").classList.add("hidden");
+        }
+
+        function registerViolation(reason) {
+            if (!examState.started || examState.finished) return;
+            examState.violations++;
+
+            const banner = document.getElementById("violation-banner");
+            const txt = document.getElementById("violation-text");
+
+            if (examState.violations >= 3) {
+                txt.textContent = `3-qoidabuzarlik (${reason})! Test avtomatik yakunlandi.`;
+                banner.classList.remove("hidden");
+                completeExam(true);
+            } else {
+                txt.textContent = `Ogohlantirish (${examState.violations}/3): ${reason}! Yana ${3 - examState.violations} martadan so'ng test yakunlanadi.`;
+                banner.classList.remove("hidden");
+            }
+        }
+
+        document.addEventListener("fullscreenchange", () => {
+            if (examState.started && !examState.finished && !document.fullscreenElement) {
+                registerViolation("To'liq ekrandan chiqildi");
+            }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+            if (examState.started && !examState.finished && document.hidden) {
+                registerViolation("Boshqa oyna yoki tabga o'tildi");
+            }
+        });
+
+        // =========================================================================
+        // 6. TAYMER VA BO'LIMLARNI ALMASHTIRISH
+        // =========================================================================
+        function startCountdown() {
+            updateTimerUI();
+            examState.timerId = setInterval(() => {
+                examState.remainingSeconds--;
+                updateTimerUI();
+                if (examState.remainingSeconds <= 0) {
+                    completeExam(false);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(Math.max(0, examState.remainingSeconds) / 60);
+            const secs = Math.max(0, examState.remainingSeconds) % 60;
+            const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+            document.getElementById("timer-display").textContent = formatted;
+
+            const box = document.getElementById("timer-box");
+            if (examState.remainingSeconds <= 300) {
+                box.className = "px-3.5 py-2 rounded-xl bg-red-600 text-white font-bold text-sm sm:text-base mono-font flex items-center gap-2 animate-pulse";
+            }
+        }
+
+        function switchSection(sec) {
+            examState.activeSection = sec;
+            const qSec = document.getElementById("section-quiz");
+            const pSec = document.getElementById("section-practical");
+            const bQ = document.getElementById("tab-btn-quiz");
+            const bP = document.getElementById("tab-btn-practical");
+
+            if (sec === "quiz") {
+                qSec.classList.remove("hidden");
+                pSec.classList.add("hidden");
+                bQ.className = "px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition flex items-center gap-1.5";
+                bP.className = "px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:text-slate-900 transition flex items-center gap-1.5";
+            } else {
+                pSec.classList.remove("hidden");
+                qSec.classList.add("hidden");
+                bP.className = "px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white shadow-xs transition flex items-center gap-1.5";
+                bQ.className = "px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:text-slate-900 transition flex items-center gap-1.5";
+            }
+        }
+
+        // =========================================================================
+        // 7. 1-QISM: YOPIQ TESTLAR LOGIKASI
+        // =========================================================================
+        function renderQuizGrid() {
+            const container = document.getElementById("quiz-grid-nav");
+            container.innerHTML = "";
+            let answeredCount = 0;
+
+            for (let i = 0; i < 25; i++) {
+                const isDone = examState.userAnswers[i] !== null;
+                if (isDone) answeredCount++;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = i + 1;
+
+                if (i === examState.currentQIdx) {
+                    btn.className = "h-10 rounded-xl bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-xs";
+                } else if (isDone) {
+                    btn.className = "h-10 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-800 font-bold text-xs sm:text-sm";
+                } else {
+                    btn.className = "h-10 rounded-xl bg-slate-100 border border-slate-200 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm";
+                }
+
+                btn.onclick = () => {
+                    examState.currentQIdx = i;
+                    renderQuizGrid();
+                    renderCurrentQuestion();
+                };
+                container.appendChild(btn);
+            }
+
+            document.getElementById("badge-quiz-done").textContent = `${answeredCount}/25`;
+        }
+
+        function renderCurrentQuestion() {
+            const qObj = examState.sessionQuestions[examState.currentQIdx];
+            document.getElementById("quiz-topic-label").textContent = qObj.topic;
+            document.getElementById("quiz-number-label").textContent = `${examState.currentQIdx + 1} / 25-savol (3 ball)`;
+            document.getElementById("quiz-question-text").textContent = `${examState.currentQIdx + 1}. ${qObj.q}`;
+
+            const listEl = document.getElementById("quiz-options-list");
+            listEl.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            qObj.options.forEach((optText, idx) => {
+                const isSelected = examState.userAnswers[examState.currentQIdx] === idx;
+                const card = document.createElement("div");
+                card.className = `option-card p-3.5 sm:p-4 rounded-2xl border-2 flex items-center gap-3.5 ${
+                    isSelected ? "selected border-blue-600" : "border-slate-200 bg-white"
+                }`;
+                card.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${
+                        isSelected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"
+                    }">${letters[idx]}</span>
+                    <span class="text-sm sm:text-base font-medium text-slate-800">${escapeHtml(optText)}</span>
+                `;
+                card.onclick = () => {
+                    examState.userAnswers[examState.currentQIdx] = idx;
+                    renderQuizGrid();
+                    renderCurrentQuestion();
+                };
+                listEl.appendChild(card);
+            });
+
+            document.getElementById("btn-prev-q").disabled = examState.currentQIdx === 0;
+            document.getElementById("btn-next-q").disabled = examState.currentQIdx === 24;
+        }
+
+        function goPrevQuestion() {
+            if (examState.currentQIdx > 0) {
+                examState.currentQIdx--;
+                renderQuizGrid();
+                renderCurrentQuestion();
+            }
+        }
+
+        function goNextQuestion() {
+            if (examState.currentQIdx < 24) {
+                examState.currentQIdx++;
+                renderQuizGrid();
+                renderCurrentQuestion();
+            }
+        }
+
+        // =========================================================================
+        // 8. 2-QISM: INTERAKTIV FLOWGORITHM BLOK-SXEMA MUHARRIRI
+        // =========================================================================
+        function renderPracticalTabs() {
+            const row = document.getElementById("practical-tabs-row");
+            row.innerHTML = "";
+            let completedCount = 0;
+
+            examState.sessionPractical.forEach((_, idx) => {
+                const hasBlocks = examState.flowcharts[idx].length > 0;
+                if (hasBlocks) completedCount++;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                const active = idx === examState.currentPIdx;
+
+                if (active) {
+                    btn.className = "px-3.5 py-2 rounded-xl bg-purple-600 text-white font-bold text-xs sm:text-sm shadow-xs";
+                } else if (hasBlocks) {
+                    btn.className = "px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-xs sm:text-sm";
+                } else {
+                    btn.className = "px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-200";
+                }
+
+                btn.textContent = `${idx + 1}-masala${hasBlocks ? " ✓" : ""}`;
+                btn.onclick = () => {
+                    examState.currentPIdx = idx;
+                    examState.insertTarget = { path: [], index: examState.flowcharts[idx].length };
+                    document.getElementById("flowchart-check-banner").classList.add("hidden");
+                    document.getElementById("simulator-panel").classList.add("hidden");
+                    renderPracticalTabs();
+                    renderCurrentPractical();
+                };
+                row.appendChild(btn);
+            });
+
+            document.getElementById("badge-prac-done").textContent = `${completedCount}/5`;
+        }
+
+        function renderCurrentPractical() {
+            const task = examState.sessionPractical[examState.currentPIdx];
+            document.getElementById("prac-type-badge").textContent = task.typeName;
+            document.getElementById("prac-counter-label").textContent = `${examState.currentPIdx + 1} / 5-masala (5 ball)`;
+            document.getElementById("prac-title").textContent = task.title;
+            document.getElementById("prac-desc").textContent = task.desc;
+
+            renderFlowchartCanvas();
+
+            document.getElementById("btn-prev-prac").disabled = examState.currentPIdx === 0;
+            document.getElementById("btn-next-prac").disabled = examState.currentPIdx === 4;
+        }
+
+        // Daraxt yo'li bo'yicha massivni olish
+        function getNodeListByPath(rootList, path) {
+            let curr = rootList;
+            for (const step of path) {
+                const node = curr[step.idx];
+                if (!node) return rootList;
+                curr = step.branch === "yes" ? node.yes : node.no;
+            }
+            return curr;
+        }
+
+        function isSameTarget(t1, t2) {
+            return JSON.stringify(t1) === JSON.stringify(t2);
+        }
+
+        function setInsertTarget(path, index) {
+            examState.insertTarget = { path, index };
+            renderFlowchartCanvas();
+        }
+
+        function insertShapeAtActiveTarget(shapeType) {
+            const root = examState.flowcharts[examState.currentPIdx];
+            const targetList = getNodeListByPath(root, examState.insertTarget.path);
+            const insertAt = Math.min(examState.insertTarget.index, targetList.length);
+
+            const defaultLabels = {
+                io: "Kiritish: a",
+                process: "S = a * b",
+                decision: "a > b",
+                oval: "Izoh"
+            };
+
+            const newNode = {
+                id: "node_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                type: shapeType,
+                text: defaultLabels[shapeType] || ""
+            };
+            if (shapeType === "decision") {
+                newNode.yes = [];
+                newNode.no = [];
+            }
+
+            targetList.splice(insertAt, 0, newNode);
+            examState.insertTarget = { path: examState.insertTarget.path, index: insertAt + 1 };
+
+            renderPracticalTabs();
+            renderFlowchartCanvas();
+
+            // Darhol tahrirlash oynasini ochamiz, o'quvchi o'z matnini yozishi uchun
+            openEditNodeModal(examState.insertTarget.path, insertAt);
+        }
+
+        function clearCurrentFlowchart() {
+            examState.flowcharts[examState.currentPIdx] = [];
+            examState.insertTarget = { path: [], index: 0 };
+            document.getElementById("flowchart-check-banner").classList.add("hidden");
+            renderPracticalTabs();
+            renderFlowchartCanvas();
+        }
+
+        function renderFlowchartCanvas() {
+            const canvas = document.getElementById("flowchart-canvas");
+            const root = examState.flowcharts[examState.currentPIdx];
+
+            let html = `
+                <div class="fc-shape-oval bg-emerald-600 text-white border-2 border-emerald-700">
+                    Boshlash
+                </div>
+            `;
+            html += renderNodeSequenceHtml(root, []);
+            html += `
+                <div class="fc-shape-oval bg-rose-600 text-white border-2 border-rose-700">
+                    Tugash
+                </div>
+            `;
+
+            canvas.innerHTML = html;
+        }
+
+        function renderNodeSequenceHtml(list, path) {
+            let out = renderPlusConnectorHtml(path, 0);
+
+            list.forEach((node, idx) => {
+                const pathJson = JSON.stringify(path).replace(/"/g, "&quot;");
+                const labelSafe = escapeHtml(node.text || "(bo'sh)");
+
+                if (node.type === "io") {
+                    out += `
+                        <div onclick="openEditNodeModal(${pathJson}, ${idx})" title="Tahrirlash uchun bosing"
+                            class="fc-shape-para fc-para-hover cursor-pointer">
+                            <div class="fc-unskew">
+                                <span>${labelSafe}</span>
+                                <i class="fa-solid fa-pen text-[10px] opacity-60"></i>
+                            </div>
+                        </div>
+                    `;
+                } else if (node.type === "process") {
+                    out += `
+                        <div onclick="openEditNodeModal(${pathJson}, ${idx})" title="Tahrirlash uchun bosing"
+                            class="fc-shape-rect fc-node-hover cursor-pointer flex items-center justify-center gap-2">
+                            <span>${labelSafe}</span>
+                            <i class="fa-solid fa-pen text-[10px] opacity-60"></i>
+                        </div>
+                    `;
+                } else if (node.type === "oval") {
+                    out += `
+                        <div onclick="openEditNodeModal(${pathJson}, ${idx})" title="Tahrirlash uchun bosing"
+                            class="fc-shape-oval fc-node-hover cursor-pointer bg-slate-200 text-slate-800 border-2 border-slate-400 gap-2">
+                            <span>${labelSafe}</span>
+                            <i class="fa-solid fa-pen text-[10px] opacity-60"></i>
+                        </div>
+                    `;
+                } else if (node.type === "decision") {
+                    const yesPath = [...path, { idx, branch: "yes" }];
+                    const noPath = [...path, { idx, branch: "no" }];
+
+                    out += `
+                        <div class="flex flex-col items-center w-full">
+                            <div onclick="openEditNodeModal(${pathJson}, ${idx})" title="Shartni tahrirlash uchun bosing"
+                                class="fc-shape-diamond-wrap fc-node-hover cursor-pointer">
+                                <svg viewBox="0 0 180 100" class="fc-shape-diamond-svg">
+                                    <polygon points="90,4 176,50 90,96 4,50" fill="#f3e8ff" stroke="#9333ea" stroke-width="3"/>
+                                </svg>
+                                <div class="fc-shape-diamond-label">${labelSafe}</div>
+                            </div>
+
+                            <!-- Ha va Yo'q tarmoqlari -->
+                            <div class="grid grid-cols-2 gap-4 sm:gap-8 w-full max-w-xl mt-1 pt-2 border-t-2 border-purple-300 relative">
+                                <!-- Ha tarmog'i -->
+                                <div class="flex flex-col items-center">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold mb-1">
+                                        Ha (True)
+                                    </span>
+                                    ${renderNodeSequenceHtml(node.yes || [], yesPath)}
+                                </div>
+
+                                <!-- Yo'q tarmog'i -->
+                                <div class="flex flex-col items-center">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold mb-1">
+                                        Yo'q (False)
+                                    </span>
+                                    ${renderNodeSequenceHtml(node.no || [], noPath)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                out += renderPlusConnectorHtml(path, idx + 1);
+            });
+
+            return out;
+        }
+
+        function renderPlusConnectorHtml(path, index) {
+            const isSelected = isSameTarget(examState.insertTarget, { path, index });
+            const pathStr = JSON.stringify(path).replace(/"/g, "&quot;");
+            return `
+                <div class="fc-connector">
+                    <div class="fc-line"></div>
+                    <button type="button" onclick="setInsertTarget(${pathStr}, ${index})"
+                        title="Shu yerga shakl qo'shish uchun tanlang"
+                        class="fc-plus-btn ${isSelected ? "active-target" : ""}">+</button>
+                    <div class="fc-line"></div>
+                </div>
+            `;
+        }
+
+        // Blok ichidagi matnni tahrirlash modali
+        function openEditNodeModal(path, index) {
+            const root = examState.flowcharts[examState.currentPIdx];
+            const list = getNodeListByPath(root, path);
+            const node = list[index];
+            if (!node) return;
+
+            examState.editingNodeLoc = { path, index };
+
+            const titles = {
+                io: "Parallelogram (Kiritish / Chiqarish)",
+                process: "To'g'ri to'rtburchak (Hisoblash formulasi)",
+                decision: "Romb (Shart ifodasi)",
+                oval: "Oval (Qo'shimcha blok)"
+            };
+            const hints = {
+                io: "Kiritiladigan o'zgaruvchilarni (masalan: a, b) yoki chiqariladigan natijani (masalan: Chiqarish: S) yozing:",
+                process: "Hisoblash formulasini yozing (masalan: S = a * b):",
+                decision: "Tekshiriladigan shartni yozing (masalan: a > b yoki n % 2 == 0):",
+                oval: "Blok ichidagi matnni kiriting:"
+            };
+
+            document.getElementById("edit-modal-title").textContent = titles[node.type] || "Blokni tahrirlash";
+            document.getElementById("edit-modal-hint").textContent = hints[node.type] || "";
+            const inp = document.getElementById("edit-node-input");
+            inp.value = node.text || "";
+
+            document.getElementById("edit-node-modal").classList.remove("hidden");
+            setTimeout(() => inp.focus(), 50);
+        }
+
+        function closeEditNodeModal() {
+            document.getElementById("edit-node-modal").classList.add("hidden");
+            examState.editingNodeLoc = null;
+        }
+
+        function saveEditingNode() {
+            if (!examState.editingNodeLoc) return;
+            const { path, index } = examState.editingNodeLoc;
+            const root = examState.flowcharts[examState.currentPIdx];
+            const list = getNodeListByPath(root, path);
+            const val = document.getElementById("edit-node-input").value.trim();
+
+            if (list[index]) {
+                list[index].text = val || "(bo'sh)";
+            }
+            closeEditNodeModal();
+            renderFlowchartCanvas();
+        }
+
+        function deleteEditingNode() {
+            if (!examState.editingNodeLoc) return;
+            const { path, index } = examState.editingNodeLoc;
+            const root = examState.flowcharts[examState.currentPIdx];
+            const list = getNodeListByPath(root, path);
+
+            list.splice(index, 1);
+            examState.insertTarget = { path, index: Math.max(0, index) };
+            closeEditNodeModal();
+            renderPracticalTabs();
+            renderFlowchartCanvas();
+        }
+
+        // Enter tugmasi bilan saqlash
+        document.getElementById("edit-node-input").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                saveEditingNode();
+            }
+        });
+
+        // =========================================================================
+        // 9. BLOK-SXEMANI BAHOLASH VA SIMULYATOR
+        // =========================================================================
+        function cleanStr(s) {
+            return (s || "").toLowerCase().replace(/\s+/g, " ").trim();
+        }
+
+        function evaluateFlowchartTask(nodes, spec) {
+            if (!nodes || nodes.length === 0) {
+                return { score: 0, note: "Boshlash va Tugash orasiga hali shakllar qo'shilmagan." };
+            }
+
+            if (spec.kind === "chiziqli") {
+                let pts = 0;
+                const ioList = nodes.filter(n => n.type === "io");
+                const procList = nodes.filter(n => n.type === "process");
+
+                if (ioList.length >= 1 && cleanStr(ioList[0].text).length >= 1) {
+                    pts += 1;
+                    if (spec.inVars.some(v => cleanStr(ioList[0].text).includes(v))) pts += 0.5;
+                }
+                if (procList.length >= 1 && cleanStr(procList[0].text).includes("=")) {
+                    pts += 1;
+                    if (spec.calcTokens.some(t => cleanStr(procList[0].text).includes(t))) pts += 1;
+                }
+                if (ioList.length >= 2 && cleanStr(ioList[ioList.length - 1].text).length >= 1) {
+                    pts += 1;
+                    if (spec.outVars.some(v => cleanStr(ioList[ioList.length - 1].text).includes(v))) pts += 0.5;
+                }
+
+                const finalPts = Math.min(5, Math.round(pts));
+                if (finalPts === 5) {
+                    return { score: 5, note: "To'liq to'g'ri! Kiritish, hisoblash va chiqarish bloklari mukammal tuzilgan." };
+                } else if (finalPts >= 3) {
+                    return { score: finalPts, note: "Qisman to'g'ri, lekin Kiritish, Hisoblash yoki Chiqarish bloklaridan biri to'liq emas." };
+                }
+                return { score: finalPts, note: "Chiziqli algoritm uchun Parallelogram (kiritish), To'g'ri to'rtburchak (formula) va Parallelogram (chiqarish) bloklaridan foydalaning." };
+            } else {
+                let pts = 0;
+                const ioList = nodes.filter(n => n.type === "io");
+                const dec = nodes.find(n => n.type === "decision");
+
+                if (ioList.length >= 1 && cleanStr(ioList[0].text).length >= 1) pts += 1;
+
+                if (dec) {
+                    pts += 1;
+                    const cond = cleanStr(dec.text);
+                    const hasRel = [">", "<", "=", "%", "mod"].some(op => cond.includes(op));
+                    const hasVar = spec.condTokens.some(t => cond.includes(t));
+                    if (hasRel && hasVar) pts += 1;
+
+                    const yesArr = dec.yes || [];
+                    if (yesArr.length >= 1 && cleanStr(yesArr[0].text).length >= 1) {
+                        if (spec.trueTokens.some(t => cleanStr(yesArr[0].text).includes(t)) || yesArr[0].type === "io") pts += 1;
+                    }
+
+                    const noArr = dec.no || [];
+                    if (noArr.length >= 1 && cleanStr(noArr[0].text).length >= 1) {
+                        if (spec.falseTokens.some(t => cleanStr(noArr[0].text).includes(t)) || noArr[0].type === "io") pts += 1;
+                    }
+                }
+
+                const finalPts = Math.min(5, Math.round(pts));
+                if (finalPts === 5) {
+                    return { score: 5, note: "Mukammal! Kiritish, Romb shart bloki hamda Ha/Yo'q tarmoqlari to'g'ri tuzilgan." };
+                } else if (finalPts >= 3) {
+                    return { score: finalPts, note: "Yaxshi! Romb sharti yoki Ha/Yo'q tarmoqlaridagi natijalarni to'liq yozing." };
+                }
+                return { score: finalPts, note: "Tarmoqlanuvchi algoritm uchun Parallelogram (kiritish) va Romb (shart) qo'shib, Ha va Yo'q tarmoqlarini to'ldiring." };
+            }
+        }
+
+        function previewEvaluateFlowchart() {
+            const task = examState.sessionPractical[examState.currentPIdx];
+            const nodes = examState.flowcharts[examState.currentPIdx];
+            const res = evaluateFlowchartTask(nodes, task);
+
+            const banner = document.getElementById("flowchart-check-banner");
+            banner.classList.remove("hidden");
+
+            if (res.score === 5) {
+                banner.className = "mt-3 p-3 rounded-2xl text-xs font-semibold border bg-emerald-50 border-emerald-300 text-emerald-800";
+                banner.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> <b>5 / 5 ball:</b> ${res.note}`;
+            } else if (res.score >= 3) {
+                banner.className = "mt-3 p-3 rounded-2xl text-xs font-semibold border bg-amber-50 border-amber-300 text-amber-800";
+                banner.innerHTML = `<i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> <b>${res.score} / 5 ball:</b> ${res.note}`;
+            } else {
+                banner.className = "mt-3 p-3 rounded-2xl text-xs font-semibold border bg-red-50 border-red-300 text-red-800";
+                banner.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-red-600 mr-1"></i> <b>${res.score} / 5 ball:</b> ${res.note}`;
+            }
+        }
+
+        function toggleSimulatorPanel() {
+            const panel = document.getElementById("simulator-panel");
+            panel.classList.toggle("hidden");
+            if (!panel.classList.contains("hidden")) {
+                const task = examState.sessionPractical[examState.currentPIdx];
+                const row = document.getElementById("simulator-inputs-row");
+                row.innerHTML = "";
+
+                (task.inVars || ["a"]).forEach(v => {
+                    const def = task.sampleInputs && task.sampleInputs[v] !== undefined ? task.sampleInputs[v] : 5;
+                    row.innerHTML += `
+                        <label class="text-xs font-bold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-300 flex items-center gap-1">
+                            <span>${v} =</span>
+                            <input type="number" id="sim_in_${v}" value="${def}" class="w-16 mono-font text-blue-700 outline-none">
+                        </label>
+                    `;
+                });
+
+                row.innerHTML += `
+                    <button type="button" onclick="executeSimulator()"
+                        class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                        Ishga tushirish ▶
+                    </button>
+                `;
+                document.getElementById("simulator-output").textContent = "Qiymatlarni kiriting va 'Ishga tushirish ▶' tugmasini bosing.";
+            }
+        }
+
+        function executeSimulator() {
+            const task = examState.sessionPractical[examState.currentPIdx];
+            const nodes = examState.flowcharts[examState.currentPIdx];
+            const outEl = document.getElementById("simulator-output");
+
+            if (!nodes || nodes.length === 0) {
+                outEl.innerHTML = `<span class="text-red-600 font-bold">Xatolik: Avval Boshlash va Tugash orasiga bloklar qo'shing!</span>`;
+                return;
+            }
+
+            const vals = (task.inVars || []).map(v => {
+                const inp = document.getElementById(`sim_in_${v}`);
+                return `${v} = ${inp ? inp.value : 0}`;
+            }).join(", ");
+
+            const check = evaluateFlowchartTask(nodes, task);
+            outEl.innerHTML = `
+                <div>Kiruvchi qiymatlar: <b>${vals}</b></div>
+                <div class="mt-1">Tahlil: <b class="${check.score === 5 ? "text-emerald-700" : "text-amber-700"}">${check.note}</b></div>
+            `;
+        }
+
+        function prevPracticalTask() {
+            if (examState.currentPIdx > 0) {
+                examState.currentPIdx--;
+                examState.insertTarget = { path: [], index: examState.flowcharts[examState.currentPIdx].length };
+                document.getElementById("flowchart-check-banner").classList.add("hidden");
+                document.getElementById("simulator-panel").classList.add("hidden");
+                renderPracticalTabs();
+                renderCurrentPractical();
+            }
+        }
+
+        function nextPracticalTask() {
+            if (examState.currentPIdx < 4) {
+                examState.currentPIdx++;
+                examState.insertTarget = { path: [], index: examState.flowcharts[examState.currentPIdx].length };
+                document.getElementById("flowchart-check-banner").classList.add("hidden");
+                document.getElementById("simulator-panel").classList.add("hidden");
+                renderPracticalTabs();
+                renderCurrentPractical();
+            }
+        }
+
+        // =========================================================================
+        // 10. TESTNI YAKUNLASH VA NATIJALARNI HISOBLASH
+        // =========================================================================
+        function openFinishConfirm() {
+            const answered = examState.userAnswers.filter(a => a !== null).length;
+            const built = examState.flowcharts.filter(f => f.length > 0).length;
+            document.getElementById("confirm-finish-summary").textContent =
+                `Siz 25 ta testdan ${answered} tasiga javob berdingiz va 5 ta amaliy masaladan ${built} tasining blok-sxemasini tuzdingiz. Testni yakunlaysizmi?`;
+            document.getElementById("confirm-finish-modal").classList.remove("hidden");
+        }
+
+        function closeFinishConfirm() {
+            document.getElementById("confirm-finish-modal").classList.add("hidden");
+        }
+
+        function completeExam(forced) {
+            if (examState.finished) return;
+            examState.finished = true;
+            clearInterval(examState.timerId);
+            closeFinishConfirm();
+            exitFullscreenMode();
+            document.getElementById("violation-banner").classList.add("hidden");
+
+            // 1. Yopiq test balli (25 * 3 = 75)
+            let rightCount = 0;
+            examState.sessionQuestions.forEach((qObj, idx) => {
+                if (examState.userAnswers[idx] === qObj.correct) rightCount++;
+            });
+            const quizScore = rightCount * 3;
+
+            // 2. Amaliy blok-sxema balli (5 * 5 = 25)
+            let pracScore = 0;
+            let perfectPrac = 0;
+            const pracResults = examState.sessionPractical.map((spec, idx) => {
+                const ev = evaluateFlowchartTask(examState.flowcharts[idx], spec);
+                pracScore += ev.score;
+                if (ev.score === 5) perfectPrac++;
+                return ev;
+            });
+
+            const totalScore = quizScore + pracScore;
+            let gradeStr = "2 (Qoniqarsiz)";
+            let gradeBadgeCls = "bg-red-100 text-red-700";
+            if (totalScore >= 86) {
+                gradeStr = "5 (A'lo)";
+                gradeBadgeCls = "bg-emerald-100 text-emerald-700";
+            } else if (totalScore >= 71) {
+                gradeStr = "4 (Yaxshi)";
+                gradeBadgeCls = "bg-blue-100 text-blue-700";
+            } else if (totalScore >= 55) {
+                gradeStr = "3 (Qoniqarli)";
+                gradeBadgeCls = "bg-amber-100 text-amber-800";
+            }
+
+            const usedSec = Math.max(1, examState.totalSeconds - examState.remainingSeconds);
+            const usedMin = Math.floor(usedSec / 60);
+            const usedRemSec = usedSec % 60;
+            const timeStr = `${String(usedMin).padStart(2, "0")}:${String(usedRemSec).padStart(2, "0")}`;
+
+            document.getElementById("exam-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.remove("hidden");
+
+            document.getElementById("res-name").textContent = examState.studentName;
+            document.getElementById("res-class").textContent = examState.studentClass;
+            document.getElementById("res-variant").textContent = `${examState.variant}-Variant`;
+            document.getElementById("res-time").textContent = timeStr;
+            document.getElementById("res-total-score").textContent = totalScore;
+
+            const gBadge = document.getElementById("res-grade-badge");
+            gBadge.textContent = gradeStr;
+            gBadge.className = `mt-1 inline-block px-3 py-0.5 rounded-full text-xs font-extrabold ${gradeBadgeCls}`;
+
+            document.getElementById("res-quiz-score").textContent = quizScore;
+            document.getElementById("res-quiz-count").textContent = `${rightCount} / 25 ta to'g'ri javob`;
+            document.getElementById("res-prac-score").textContent = pracScore;
+            document.getElementById("res-prac-count").textContent = `${perfectPrac} / 5 ta to'liq bajarilgan`;
+            document.getElementById("res-violations").textContent = `${examState.violations} ta`;
+
+            // Batafsil tahlilni chiqarish
+            const revList = document.getElementById("res-review-list");
+            revList.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            examState.sessionQuestions.forEach((qObj, idx) => {
+                const uAns = examState.userAnswers[idx];
+                const isRight = uAns === qObj.correct;
+                const uText = uAns !== null ? `${letters[uAns]}) ${escapeHtml(qObj.options[uAns])}` : "Javob belgilanmagan";
+                const cText = `${letters[qObj.correct]}) ${escapeHtml(qObj.options[qObj.correct])}`;
+
+                revList.innerHTML += `
+                    <div class="p-3.5 rounded-2xl border ${isRight ? "bg-emerald-50/60 border-emerald-200" : "bg-red-50/60 border-red-200"} text-xs sm:text-sm">
+                        <div class="flex items-center justify-between gap-2 font-bold">
+                            <span>${idx + 1}. ${escapeHtml(qObj.q)}</span>
+                            <span class="${isRight ? "text-emerald-700" : "text-red-700"} shrink-0">${isRight ? "+3 ball" : "0 ball"}</span>
+                        </div>
+                        <div class="mt-1 text-xs text-slate-600">
+                            Sizning javobingiz: <b>${uText}</b> ${!isRight ? ` • To'g'ri javob: <b class="text-emerald-700">${cText}</b>` : ""}
+                        </div>
+                    </div>
+                `;
+            });
+
+            examState.sessionPractical.forEach((spec, idx) => {
+                const ev = pracResults[idx];
+                revList.innerHTML += `
+                    <div class="p-3.5 rounded-2xl border bg-purple-50/60 border-purple-200 text-xs sm:text-sm">
+                        <div class="flex items-center justify-between gap-2 font-bold text-purple-950">
+                            <span>Amaliy ${idx + 1}: ${escapeHtml(spec.title)}</span>
+                            <span class="text-purple-700 shrink-0">${ev.score} / 5 ball</span>
+                        </div>
+                        <div class="mt-1 text-xs text-slate-700">${escapeHtml(ev.note)}</div>
+                    </div>
+                `;
+            });
+
+            examState.lastPayload = {
+                timestamp: new Date().toLocaleString("uz-UZ"),
+                studentName: examState.studentName,
+                studentClass: examState.studentClass,
+                variant: `${examState.variant}-Variant`,
+                quizScore: quizScore,
+                practicalScore: pracScore,
+                totalScore: totalScore,
+                grade: gradeStr,
+                timeSpent: timeStr,
+                violations: examState.violations
+            };
+
+            submitResultToGoogleSheet();
+        }
+
+        // =========================================================================
+        // 11. GOOGLE SHEETGA NATIJA YUBORISH VA O'QITUVCHI MODALLARI
+        // =========================================================================
+        function getSavedGasUrl() {
+            return (localStorage.getItem("inf8_gas_webapp_url") || DEFAULT_GAS_URL || "").trim();
+        }
+
+        function refreshSheetDot() {
+            const dot = document.getElementById("sheet-dot");
+            if (!dot) return;
+            if (getSavedGasUrl()) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-300";
+            }
+        }
+
+        async function submitResultToGoogleSheet() {
+            const url = getSavedGasUrl();
+            const statusBox = document.getElementById("sheet-submit-status");
+            const statusMsg = document.getElementById("sheet-submit-msg");
+
+            if (!url) {
+                statusBox.className = "p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2";
+                statusMsg.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i> Google Sheet Web App URL kiritilmagan. Bosh sahifadagi "Google Sheet sozlamasi" orqali ulang.`;
+                return;
+            }
+
+            statusMsg.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Natija Google Sheet jadvaliga yuborilmoqda...`;
+
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(examState.lastPayload)
+                });
+                statusBox.className = "p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2";
+                statusMsg.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> Natija Google Sheet jadvaliga muvaffaqiyatli yuborildi!`;
+            } catch (err) {
+                statusBox.className = "p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2";
+                statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Yuborishda internet xatoligi yuz berdi. "Qayta yuborish" tugmasini bosing.`;
+            }
+        }
+
+        function openSheetModal() {
+            document.getElementById("gas-url-input").value = getSavedGasUrl();
+            document.getElementById("gas-save-feedback").textContent = "";
+            document.getElementById("sheet-settings-modal").classList.remove("hidden");
+        }
+
+        function closeSheetModal() {
+            document.getElementById("sheet-settings-modal").classList.add("hidden");
+        }
+
+        function saveGasUrl() {
+            const val = document.getElementById("gas-url-input").value.trim();
+            localStorage.setItem("inf8_gas_webapp_url", val);
+            refreshSheetDot();
+            document.getElementById("gas-save-feedback").textContent = "✓ Saqlandi!";
+        }
+
+        function copyGasScript() {
+            const code = document.getElementById("gas-code-snippet").textContent;
+            copyTextSafe(code);
+            document.getElementById("gas-save-feedback").textContent = "✓ Skript nusxalandi!";
+        }
+
+        // Savollar bazasi modali
+        function openQuestionBankModal() {
+            updateBankBadge();
+            document.getElementById("bank-toast").classList.add("hidden");
+            document.getElementById("question-bank-modal").classList.remove("hidden");
+            renderQuestionBankList();
+        }
+
+        function closeQuestionBankModal() {
+            document.getElementById("question-bank-modal").classList.add("hidden");
+        }
+
+        function updateBankBadge() {
+            const totalQ = getCombinedQuestions().length;
+            const totalP = BASE_PRACTICAL_BANK.length;
+            const badge = document.getElementById("bank-count-badge");
+            if (badge) badge.textContent = `${totalQ}+${totalP}`;
+            const sub = document.getElementById("bank-modal-subtitle");
+            if (sub) sub.textContent = `Jami: ${totalQ} ta nazariy savol + ${totalP} ta amaliy masala`;
+        }
+
+        function renderQuestionBankList() {
+            const allQ = getCombinedQuestions();
+            const topicFilter = document.getElementById("bank-filter-topic").value;
+            const query = document.getElementById("bank-search-q").value.toLowerCase().trim();
+            const box = document.getElementById("bank-questions-container");
+            const letters = ["A", "B", "C", "D"];
+
+            box.innerHTML = "";
+            let count = 0;
+
+            allQ.forEach((item, idx) => {
+                if (topicFilter !== "ALL" && item.topic !== topicFilter) return;
+                const hay = (item.q + " " + item.options.join(" ")).toLowerCase();
+                if (query && !hay.includes(query)) return;
+
+                count++;
+                const isCustom = idx >= BASE_QUESTIONS_BANK.length;
+                const customIdx = idx - BASE_QUESTIONS_BANK.length;
+
+                box.innerHTML += `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold">${escapeHtml(item.topic)}</span>
+                            ${isCustom ? `<button type="button" onclick="removeExtraQuestion(${customIdx})" class="text-red-600 text-xs font-bold hover:underline">O'chirish</button>` : ""}
+                        </div>
+                        <div class="font-bold text-slate-900 text-xs sm:text-sm">${count}. ${escapeHtml(item.q)}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                            ${item.options.map((o, oIdx) => `
+                                <div class="px-3 py-1.5 rounded-xl border ${oIdx === item.correct ? "bg-emerald-100 border-emerald-400 text-emerald-900 font-bold" : "bg-white border-slate-200 text-slate-700"}">
+                                    ${letters[oIdx]}) ${escapeHtml(o)} ${oIdx === item.correct ? "✓" : ""}
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (count === 0) {
+                box.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Qidiruv bo'yicha savol topilmadi.</div>`;
+            }
+        }
+
+        function addQuestionToBank() {
+            const topic = document.getElementById("add-q-topic").value;
+            const correct = parseInt(document.getElementById("add-q-correct").value, 10);
+            const q = document.getElementById("add-q-text").value.trim();
+            const a = document.getElementById("add-q-a").value.trim();
+            const b = document.getElementById("add-q-b").value.trim();
+            const c = document.getElementById("add-q-c").value.trim();
+            const d = document.getElementById("add-q-d").value.trim();
+
+            if (!q || !a || !b || !c || !d) {
+                showBankNotification("Iltimos, savol matni va barcha 4 ta variantni kiriting!");
+                return;
+            }
+
+            const extra = JSON.parse(localStorage.getItem("inf8_extra_questions") || "[]");
+            extra.push({ topic, q, options: [a, b, c, d], correct });
+            localStorage.setItem("inf8_extra_questions", JSON.stringify(extra));
+
+            document.getElementById("add-q-text").value = "";
+            document.getElementById("add-q-a").value = "";
+            document.getElementById("add-q-b").value = "";
+            document.getElementById("add-q-c").value = "";
+            document.getElementById("add-q-d").value = "";
+            document.getElementById("new-question-box").classList.add("hidden");
+
+            updateBankBadge();
+            renderQuestionBankList();
+            showBankNotification("✓ Yangi savol bazaga muvaffaqiyatli qo'shildi!");
+        }
+
+        function removeExtraQuestion(customIdx) {
+            const extra = JSON.parse(localStorage.getItem("inf8_extra_questions") || "[]");
+            extra.splice(customIdx, 1);
+            localStorage.setItem("inf8_extra_questions", JSON.stringify(extra));
+            updateBankBadge();
+            renderQuestionBankList();
+            showBankNotification("Savol o'chirildi.");
+        }
+
+        function copyFullBankJs() {
+            const code = `const BASE_QUESTIONS_BANK = ${JSON.stringify(getCombinedQuestions(), null, 4)};`;
+            copyTextSafe(code);
+            showBankNotification("✓ Barcha 108+ savollar kodi buferga nusxalandi!");
+        }
+
+        function showBankNotification(msg) {
+            const el = document.getElementById("bank-toast");
+            el.textContent = msg;
+            el.classList.remove("hidden");
+        }
+
+        function copyTextSafe(txt) {
+            const ta = document.createElement("textarea");
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            refreshSheetDot();
+            updateBankBadge();
+        });
+    </script>
+</body>
+</html>
