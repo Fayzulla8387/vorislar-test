@@ -225,7 +225,7 @@
                             class="bg-white/15 hover:bg-white/25 border border-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
                             <i class="fa-solid fa-book-open"></i>
                             <span>Savollar bazasi</span>
-                            <span id="bank-count-badge" class="bg-white/25 px-1.5 py-0.5 rounded text-[11px]">108+16</span>
+                            <span id="bank-count-badge" class="bg-white/25 px-1.5 py-0.5 rounded text-[11px]">108+20</span>
                         </button>
                         <button type="button" onclick="openSheetModal()"
                             class="bg-white/15 hover:bg-white/25 border border-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
@@ -308,7 +308,7 @@
                         </button>
                     </div>
                     <p class="text-xs text-slate-500 mt-1.5">
-                        <i class="fa-solid fa-shuffle text-blue-600 mr-1"></i> Har bir urinishda 108 ta savol va 16 ta masaladan tasodifiy yangi to'plam shakllantiriladi.
+                        <i class="fa-solid fa-shuffle text-blue-600 mr-1"></i> Har bir urinishda bazadagi savollar va 20 ta amaliy masaladan (chiziqli, tarmoqlanuvchi, takrorlanuvchi) tasodifiy yangi to'plam shakllantiriladi.
                     </p>
                 </div>
 
@@ -324,7 +324,7 @@
                         <i class="fa-solid fa-shield-halved text-amber-600"></i> Muhim intizom qoidalari:
                     </div>
                     <p>
-                        Test boshlangach ekran <b>To'liq ekran (Fullscreen)</b> rejimiga o'tadi. Boshqa oynaga o'tish yoki to'liq ekrandan chiqish taqiqlanadi. <b>3 marta</b> qoidabuzarlik aniqlansa, test avtomatik yakunlanadi va natija Google Sheetga yuboriladi.
+                        Test boshlangach ekran qat'iy <b>To'liq ekran (Fullscreen)</b> rejimiga o'tadi. Boshqa oynaga o'tish yoki to'liq ekrandan chiqishga urinish qat'iyan taqiqlanadi — tizim ogohlantirib, darhol qaytaradi. <b>3 marta</b> qoidabuzarlik aniqlansa, test avtomatik yakunlanadi va natija Google Sheetga yuboriladi.
                     </p>
                 </div>
 
@@ -506,7 +506,7 @@
                                 class="p-3 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-left transition flex items-center justify-between">
                                 <div>
                                     <div class="font-bold text-xs sm:text-sm">To'g'ri to'rtburchak (Hisoblash)</div>
-                                    <div class="text-[11px] text-amber-700">Masalan: S = a * b</div>
+                                    <div class="text-[11px] text-amber-700">Masalan: S = a * b yoki i = 1</div>
                                 </div>
                                 <span class="px-2.5 py-1 bg-amber-600 text-white rounded-lg text-xs font-bold">+ Qo'shish</span>
                             </button>
@@ -514,8 +514,8 @@
                             <button type="button" onclick="insertShapeAtActiveTarget('decision')"
                                 class="p-3 rounded-2xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-900 text-left transition flex items-center justify-between">
                                 <div>
-                                    <div class="font-bold text-xs sm:text-sm">Romb (Shart — Ha / Yo'q)</div>
-                                    <div class="text-[11px] text-purple-700">Masalan: a > b yoki n % 2 == 0</div>
+                                    <div class="font-bold text-xs sm:text-sm">Romb (Shart / Sikl — Ha / Yo'q)</div>
+                                    <div class="text-[11px] text-purple-700">Masalan: a > b yoki i &lt;= n</div>
                                 </div>
                                 <span class="px-2.5 py-1 bg-purple-600 text-white rounded-lg text-xs font-bold">+ Qo'shish</span>
                             </button>
@@ -744,6 +744,13 @@
                 </button>
             </div>
             <div class="p-6 overflow-y-auto space-y-4 text-sm">
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex flex-wrap items-center justify-between gap-2">
+                    <span><b>Tayyorlangan Google Sheet jadvali:</b> 8-sinf Informatika — Test va Amaliyot Natijalari</span>
+                    <a href="https://docs.google.com/spreadsheets/d/1b9BZj9eEK3ibi8G6f-VgvOsQyRh26sRxD4EhlN6Jp_4/edit" target="_blank"
+                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                        Jadvalni ochish ↗
+                    </a>
+                </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1.5">Google Apps Script Web App URL manzili:</label>
                     <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec"
@@ -787,13 +794,13 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: SAVOLLAR BAZASINI KO'RISH VA QO'SHISH ==================== -->
+    <!-- ==================== MODAL: SAVOLLAR BAZASINI KO'RISH, QO'SHISH VA O'CHIRISH ==================== -->
     <div id="question-bank-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-5">
         <div class="max-w-5xl w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
             <div class="bg-blue-700 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h3 class="font-extrabold text-base sm:text-lg">Savollar va Amaliy Topshiriqlar Bazasi</h3>
-                    <p id="bank-modal-subtitle" class="text-xs text-blue-100">Jami: 108 ta nazariy savol + 16 ta amaliy masala</p>
+                    <p id="bank-modal-subtitle" class="text-xs text-blue-100">Jami: 108 ta nazariy savol + 20 ta amaliy masala</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="copyFullBankJs()"
@@ -818,7 +825,7 @@
                             <option value="Kompyuter qurilmalari">1. Kompyuter qurilmalari</option>
                             <option value="Kompyuter arxitekturasi">2. Kompyuter arxitekturasi</option>
                             <option value="Git va GitHub">3. Git va GitHub (barcha buyruqlar)</option>
-                            <option value="Algoritmlash">4. Algoritmlash (chiziqli va tarmoqlanuvchi)</option>
+                            <option value="Algoritmlash">4. Algoritmlash (chiziqli, tarmoqlanuvchi, sikl)</option>
                             <option value="Internet qurilmalari va atamalari">5. Internet qurilmalari va atamalari</option>
                         </select>
                         <input type="text" id="bank-search-q" oninput="renderQuestionBankList()" placeholder="Buyruq yoki savol qidirish (masalan: git switch -c)..."
@@ -870,6 +877,8 @@
 
     <!-- ==================== JAVASCRIPT MANTIQI VA KENGAYTIRILGAN BAZA ==================== -->
     <script>
+        // Tayyorlangan Google Sheet jadvali havolasi:
+        const GOOGLE_SHEET_VIEW_URL = "https://docs.google.com/spreadsheets/d/1b9BZj9eEK3ibi8G6f-VgvOsQyRh26sRxD4EhlN6Jp_4/edit";
         // Agar o'qituvchi Web App URL manzilini doimiy qilib shu yerga yozsa, barcha kompyuterlarda avtomatik ishlaydi:
         const DEFAULT_GAS_URL = "";
 
@@ -1121,7 +1130,7 @@
                 correct: 0
             },
 
-            // -------------------- 3. GIT VA GITHUB (30 TA — BARCHA BUYRUQ VA BAYROQLAR) --------------------
+            // -------------------- 3. GIT VA GITHUB (30 TA) --------------------
             {
                 topic: "Git va GitHub",
                 q: "`git init` buyrug'i nima vazifani bajaradi?",
@@ -1453,7 +1462,7 @@
                 correct: 0
             },
 
-            // -------------------- 4. ALGORITMLASH (CHIZIQLI VA TARMOQLANUVCHI) (20 TA) --------------------
+            // -------------------- 4. ALGORITMLASH (20 TA) --------------------
             {
                 topic: "Algoritmlash",
                 q: "Flowgorithm dasturida algoritmning boshlanishi (`Main`) va tugashini (`End`) ifodalovchi blok qanday shaklda bo'ladi?",
@@ -1687,7 +1696,7 @@
         ];
 
         // =========================================================================
-        // 2. KENGAYTIRILGAN AMALIY BLOK-SXEMA MASALALARI BAZASI (16 TA MASALA)
+        // 2. KENGAYTIRILGAN AMALIY BLOK-SXEMA MASALALARI BAZASI (20 TA MASALA)
         // =========================================================================
         const BASE_PRACTICAL_BANK = [
             // --- Chiziqli algoritmlar (8 ta) ---
@@ -1860,6 +1869,52 @@
                 trueTokens: ["ruxsat"],
                 falseTokens: ["taqiq"],
                 sampleInputs: { yosh: 18 }
+            },
+
+            // --- Takrorlanuvchi algoritmlar (4 ta) ---
+            {
+                kind: "takrorlanuvchi",
+                typeName: "Takrorlanuvchi algoritm",
+                title: "1 dan N gacha sonlar yig'indisini topish",
+                desc: "Kiritilgan N natural soni uchun S = 1 + 2 + ... + N yig'indisini takrorlanuvchi (sikl) algoritm yordamida hisoblovchi blok-sxema tuzing.",
+                inVars: ["n"],
+                condTokens: ["i", "n"],
+                calcTokens: ["s", "i"],
+                outVars: ["s"],
+                sampleInputs: { n: 5 }
+            },
+            {
+                kind: "takrorlanuvchi",
+                typeName: "Takrorlanuvchi algoritm",
+                title: "N faktorialini (N!) hisoblash",
+                desc: "Kiritilgan N natural sonining faktoriali F = 1 * 2 * ... * N ni sikl yordamida hisoblab ekranga chiqaruvchi blok-sxema tuzing.",
+                inVars: ["n"],
+                condTokens: ["i", "n"],
+                calcTokens: ["f", "i"],
+                outVars: ["f"],
+                sampleInputs: { n: 5 }
+            },
+            {
+                kind: "takrorlanuvchi",
+                typeName: "Takrorlanuvchi algoritm",
+                title: "1 dan N gacha juft sonlarni chiqarish",
+                desc: "Kiritilgan N sonigacha bo'lgan barcha juft sonlarni (i = 2 dan qadam 2 bilan) ekranga chiqaruvchi blok-sxema tuzing.",
+                inVars: ["n"],
+                condTokens: ["i", "n"],
+                calcTokens: ["i", "2"],
+                outVars: ["i"],
+                sampleInputs: { n: 10 }
+            },
+            {
+                kind: "takrorlanuvchi",
+                typeName: "Takrorlanuvchi algoritm",
+                title: "1 dan 10 gacha sonlar kvadratini topish",
+                desc: "1 dan 10 gacha bo'lgan har bir i sonining kvadratini (i * i) sikl orqali hisoblab chiqaruvchi blok-sxema tuzing.",
+                inVars: ["i"],
+                condTokens: ["i", "10"],
+                calcTokens: ["i", "*"],
+                outVars: ["i"],
+                sampleInputs: { i: 1 }
             }
         ];
 
@@ -1882,21 +1937,31 @@
             sessionPractical: [],
             userAnswers: new Array(25).fill(null),
             currentPIdx: 0,
-            // Har bir amaliy masala uchun blok-sxema daraxti (boshida bo'sh: faqat Boshlash va Tugash turadi)
             flowcharts: [[], [], [], [], []],
-            // Joriy tanlangan '+' nuqtasi: { path: [], index: 0 }
             insertTarget: { path: [], index: 0 },
-            // Tahrirlanayotgan blok manzili
             editingNodeLoc: null,
             lastPayload: null
         };
 
+        function getDeletedBaseIndices() {
+            try {
+                return JSON.parse(localStorage.getItem("inf8_deleted_base_q") || "[]");
+            } catch (_) { return []; }
+        }
+
         function getCombinedQuestions() {
+            const deleted = getDeletedBaseIndices();
+            const activeBase = BASE_QUESTIONS_BANK
+                .map((item, origIdx) => ({ ...item, _origIdx: origIdx, _isBase: true }))
+                .filter((_, origIdx) => !deleted.includes(origIdx));
+
             let extra = [];
             try {
-                extra = JSON.parse(localStorage.getItem("inf8_extra_questions") || "[]");
+                extra = JSON.parse(localStorage.getItem("inf8_extra_questions") || "[]")
+                    .map((item, customIdx) => ({ ...item, _customIdx: customIdx, _isBase: false }));
             } catch (_) { extra = []; }
-            return [...BASE_QUESTIONS_BANK, ...extra];
+
+            return [...activeBase, ...extra];
         }
 
         function shuffleArray(list) {
@@ -1923,7 +1988,6 @@
                 const pool = allQ.filter(item => item.topic === t);
                 const picked = shuffleArray(pool).slice(0, 5);
                 picked.forEach(qObj => {
-                    // Javob variantlarini ham har safar aralashtiramiz
                     const mapped = qObj.options.map((text, idx) => ({
                         text,
                         isRight: idx === qObj.correct
@@ -1938,15 +2002,16 @@
                 });
             });
 
-            // Savollarning umumiy tartibini ham aralashtiramiz
             examState.sessionQuestions = shuffleArray(chosenQ);
 
-            // 5 ta amaliy masala (2 ta chiziqli + 3 ta tarmoqlanuvchi)
+            // 5 ta amaliy masala: 2 ta chiziqli + 2 ta tarmoqlanuvchi + 1 ta takrorlanuvchi
             const linearList = shuffleArray(BASE_PRACTICAL_BANK.filter(p => p.kind === "chiziqli"));
             const branchList = shuffleArray(BASE_PRACTICAL_BANK.filter(p => p.kind === "tarmoqlanuvchi"));
+            const loopList = shuffleArray(BASE_PRACTICAL_BANK.filter(p => p.kind === "takrorlanuvchi"));
             examState.sessionPractical = shuffleArray([
                 ...linearList.slice(0, 2),
-                ...branchList.slice(0, 3)
+                ...branchList.slice(0, 2),
+                ...loopList.slice(0, 1)
             ]);
         }
 
@@ -2010,7 +2075,7 @@
         }
 
         // =========================================================================
-        // 5. FULLSCREEN VA ANTI-CHEAT HIMOYASI
+        // 5. QAT'IY FULLSCREEN VA ANTI-CHEAT HIMOYASI
         // =========================================================================
         function enterFullscreenMode() {
             const el = document.documentElement;
@@ -2053,6 +2118,26 @@
         document.addEventListener("fullscreenchange", () => {
             if (examState.started && !examState.finished && !document.fullscreenElement) {
                 registerViolation("To'liq ekrandan chiqildi");
+                // Darhol qaytadan to'liq ekranga o'tkazishga urinish
+                setTimeout(() => {
+                    if (!examState.finished && !document.fullscreenElement) {
+                        enterFullscreenMode();
+                    }
+                }, 150);
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (!examState.started || examState.finished) return;
+            if (e.key === "Escape" || e.key === "F11") {
+                e.preventDefault();
+                if (!document.fullscreenElement) enterFullscreenMode();
+            }
+        });
+
+        document.addEventListener("click", () => {
+            if (examState.started && !examState.finished && !document.fullscreenElement) {
+                enterFullscreenMode();
             }
         });
 
@@ -2245,7 +2330,6 @@
             document.getElementById("btn-next-prac").disabled = examState.currentPIdx === 4;
         }
 
-        // Daraxt yo'li bo'yicha massivni olish
         function getNodeListByPath(rootList, path) {
             let curr = rootList;
             for (const step of path) {
@@ -2292,8 +2376,6 @@
 
             renderPracticalTabs();
             renderFlowchartCanvas();
-
-            // Darhol tahrirlash oynasini ochamiz, o'quvchi o'z matnini yozishi uchun
             openEditNodeModal(examState.insertTarget.path, insertAt);
         }
 
@@ -2413,7 +2495,6 @@
             `;
         }
 
-        // Blok ichidagi matnni tahrirlash modali
         function openEditNodeModal(path, index) {
             const root = examState.flowcharts[examState.currentPIdx];
             const list = getNodeListByPath(root, path);
@@ -2425,13 +2506,13 @@
             const titles = {
                 io: "Parallelogram (Kiritish / Chiqarish)",
                 process: "To'g'ri to'rtburchak (Hisoblash formulasi)",
-                decision: "Romb (Shart ifodasi)",
+                decision: "Romb (Shart / Sikl ifodasi)",
                 oval: "Oval (Qo'shimcha blok)"
             };
             const hints = {
                 io: "Kiritiladigan o'zgaruvchilarni (masalan: a, b) yoki chiqariladigan natijani (masalan: Chiqarish: S) yozing:",
-                process: "Hisoblash formulasini yozing (masalan: S = a * b):",
-                decision: "Tekshiriladigan shartni yozing (masalan: a > b yoki n % 2 == 0):",
+                process: "Hisoblash formulasini yozing (masalan: S = a * b yoki i = 1):",
+                decision: "Tekshiriladigan shartni yozing (masalan: a > b, n % 2 == 0 yoki i <= n):",
                 oval: "Blok ichidagi matnni kiriting:"
             };
 
@@ -2476,7 +2557,6 @@
             renderFlowchartCanvas();
         }
 
-        // Enter tugmasi bilan saqlash
         document.getElementById("edit-node-input").addEventListener("keydown", (e) => {
             if (e.key === "Enter") {
                 e.preventDefault();
@@ -2521,6 +2601,30 @@
                     return { score: finalPts, note: "Qisman to'g'ri, lekin Kiritish, Hisoblash yoki Chiqarish bloklaridan biri to'liq emas." };
                 }
                 return { score: finalPts, note: "Chiziqli algoritm uchun Parallelogram (kiritish), To'g'ri to'rtburchak (formula) va Parallelogram (chiqarish) bloklaridan foydalaning." };
+            } else if (spec.kind === "takrorlanuvchi") {
+                let pts = 0;
+                const ioList = nodes.filter(n => n.type === "io");
+                const procList = nodes.filter(n => n.type === "process");
+                const dec = nodes.find(n => n.type === "decision");
+
+                if (ioList.length >= 1) pts += 1;
+                if (procList.length >= 1) pts += 1;
+                if (dec) {
+                    pts += 1;
+                    const cond = cleanStr(dec.text);
+                    if ([">", "<", "="].some(op => cond.includes(op)) && spec.condTokens.some(t => cond.includes(t))) {
+                        pts += 1;
+                    }
+                    if ((dec.yes && dec.yes.length >= 1) || (dec.no && dec.no.length >= 1)) pts += 1;
+                }
+
+                const finalPts = Math.min(5, Math.round(pts));
+                return {
+                    score: finalPts,
+                    note: finalPts === 5
+                        ? "Ajoyib! Takrorlanuvchi algoritmning boshlang'ich qiymati, sikl sharti va tanasi to'g'ri tuzilgan."
+                        : "Sikl uchun boshlang'ich qiymat (To'g'ri to'rtburchak), sikl sharti (Romb) va natija chiqarish bloklarini to'liq qo'shing."
+                };
             } else {
                 let pts = 0;
                 const ioList = nodes.filter(n => n.type === "io");
@@ -2671,14 +2775,12 @@
             exitFullscreenMode();
             document.getElementById("violation-banner").classList.add("hidden");
 
-            // 1. Yopiq test balli (25 * 3 = 75)
             let rightCount = 0;
             examState.sessionQuestions.forEach((qObj, idx) => {
                 if (examState.userAnswers[idx] === qObj.correct) rightCount++;
             });
             const quizScore = rightCount * 3;
 
-            // 2. Amaliy blok-sxema balli (5 * 5 = 25)
             let pracScore = 0;
             let perfectPrac = 0;
             const pracResults = examState.sessionPractical.map((spec, idx) => {
@@ -2726,7 +2828,6 @@
             document.getElementById("res-prac-count").textContent = `${perfectPrac} / 5 ta to'liq bajarilgan`;
             document.getElementById("res-violations").textContent = `${examState.violations} ta`;
 
-            // Batafsil tahlilni chiqarish
             const revList = document.getElementById("res-review-list");
             revList.innerHTML = "";
             const letters = ["A", "B", "C", "D"];
@@ -2878,20 +2979,20 @@
             box.innerHTML = "";
             let count = 0;
 
-            allQ.forEach((item, idx) => {
+            allQ.forEach((item) => {
                 if (topicFilter !== "ALL" && item.topic !== topicFilter) return;
                 const hay = (item.q + " " + item.options.join(" ")).toLowerCase();
                 if (query && !hay.includes(query)) return;
 
                 count++;
-                const isCustom = idx >= BASE_QUESTIONS_BANK.length;
-                const customIdx = idx - BASE_QUESTIONS_BANK.length;
 
                 box.innerHTML += `
                     <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold">${escapeHtml(item.topic)}</span>
-                            ${isCustom ? `<button type="button" onclick="removeExtraQuestion(${customIdx})" class="text-red-600 text-xs font-bold hover:underline">O'chirish</button>` : ""}
+                            ${item._isBase
+                                ? `<button type="button" onclick="removeBaseQuestion(${item._origIdx})" class="text-red-600 text-xs font-bold hover:underline">O'chirish</button>`
+                                : `<button type="button" onclick="removeExtraQuestion(${item._customIdx})" class="text-red-600 text-xs font-bold hover:underline">O'chirish</button>`}
                         </div>
                         <div class="font-bold text-slate-900 text-xs sm:text-sm">${count}. ${escapeHtml(item.q)}</div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
@@ -2940,6 +3041,17 @@
             showBankNotification("✓ Yangi savol bazaga muvaffaqiyatli qo'shildi!");
         }
 
+        function removeBaseQuestion(origIdx) {
+            const deleted = getDeletedBaseIndices();
+            if (!deleted.includes(origIdx)) {
+                deleted.push(origIdx);
+                localStorage.setItem("inf8_deleted_base_q", JSON.stringify(deleted));
+            }
+            updateBankBadge();
+            renderQuestionBankList();
+            showBankNotification("Asosiy bazadagi savol o'chirildi.");
+        }
+
         function removeExtraQuestion(customIdx) {
             const extra = JSON.parse(localStorage.getItem("inf8_extra_questions") || "[]");
             extra.splice(customIdx, 1);
@@ -2950,9 +3062,10 @@
         }
 
         function copyFullBankJs() {
-            const code = `const BASE_QUESTIONS_BANK = ${JSON.stringify(getCombinedQuestions(), null, 4)};`;
+            const cleanList = getCombinedQuestions().map(({ topic, q, options, correct }) => ({ topic, q, options, correct }));
+            const code = `const BASE_QUESTIONS_BANK = ${JSON.stringify(cleanList, null, 4)};`;
             copyTextSafe(code);
-            showBankNotification("✓ Barcha 108+ savollar kodi buferga nusxalandi!");
+            showBankNotification("✓ Barcha savollar kodi buferga nusxalandi!");
         }
 
         function showBankNotification(msg) {
